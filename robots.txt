@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://izyglobal.github.io/govleaseai/sitemap.xml

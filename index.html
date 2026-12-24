@@ -1,760 +1,432 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GovLeaseAI — Federal Equipment Utilization Platform</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f4f6f9;--white:#fff;--border:#e0e4ec;--border-lt:#eef1f6;--navy:#0f1a2e;--nav-bg:#0f1a2e;--accent:#2563eb;--accent-lt:#dbeafe;--green:#059669;--green-lt:#d1fae5;--red:#dc2626;--red-lt:#fee2e2;--amber:#d97706;--amber-lt:#fef3c7;--amber-dk:#92400e;--purple:#7c3aed;--purple-lt:#ede9fe;--cyan:#0891b2;--tx:#1a202c;--tm:#4a5568;--tl:#94a3b8;--surface:var(--surface);--hover:var(--hover);--green-bg:var(--green-bg);--red-bg:var(--red-bg);--amber-bg:var(--amber-bg);--map-land:#f8fafc;--map-border:#cbd5e1;--banner-a:#eff6ff;--banner-b:var(--green-bg);--shadow:0 1px 4px rgba(0,0,0,.04);--shadow-hover:0 2px 10px rgba(0,0,0,.06);--mono:'JetBrains Mono',monospace;--sans:'DM Sans',system-ui,sans-serif;}
-html[data-theme=cmd]{--bg:#080f1c;--white:#101b2e;--border:#22304a;--border-lt:#192539;--navy:#0b1424;--nav-bg:#0b1424;--accent:#3b82f6;--accent-lt:#122a4f;--green:#10b981;--green-lt:#0b2e24;--red:#f87171;--red-lt:#3a1520;--amber:#fbbf24;--amber-lt:#3a2a10;--amber-dk:#fcd34d;--purple:#a78bfa;--purple-lt:#241a45;--tx:#e6edf7;--tm:#9db0cc;--tl:#5f7290;--surface:#0d1728;--hover:#152238;--green-bg:#0b2e24;--red-bg:#3a1520;--amber-bg:#3a2a10;--map-land:#0d1a2e;--map-border:#2a3f60;--banner-a:#0e2040;--banner-b:#0b2e24;--shadow:0 0 0 1px rgba(59,130,246,.06),0 6px 20px rgba(0,0,0,.55);--shadow-hover:0 0 0 1px rgba(59,130,246,.14),0 8px 26px rgba(0,0,0,.6);}
-html[data-theme=cmd] body{background-image:linear-gradient(rgba(59,130,246,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.035) 1px,transparent 1px);background-size:34px 34px}
-html[data-theme=cmd] nav{border-bottom:1px solid var(--border)}
-body,.card,nav,footer,td,th{transition:background-color .25s,border-color .25s,color .25s}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:var(--sans);background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5}
-button{font-family:var(--sans);cursor:pointer;outline:none;border:none;background:none}
-input,select{font-family:var(--sans);outline:none}
-::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--surface)}::-webkit-scrollbar-thumb{background:var(--tl);border-radius:3px}
-@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
-@keyframes slideIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
-.card{background:var(--white);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
-.card:hover{box-shadow:var(--shadow-hover)}
-.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
-.btn{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;transition:all .15s}
-.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#1d4ed8}
-.btn-outline{border:1px solid var(--accent);color:var(--accent);background:var(--white)}.btn-outline:hover{background:var(--accent-lt)}
-.pb{height:6px;background:var(--border);border-radius:6px;overflow:hidden}.pb-fill{height:100%;border-radius:6px;transition:width .5s}
-table{width:100%;border-collapse:collapse}
-th{font-size:11px;font-weight:600;color:var(--tl);text-align:left;padding:10px 16px;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border)}
-td{padding:11px 16px;border-bottom:1px solid var(--border-lt);font-size:13px}
-tr:hover{background:var(--hover)}
-.mono{font-family:var(--mono)}
-#sidebar{width:216px;flex-shrink:0;background:var(--white);border-right:1px solid var(--border);position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto;padding:12px 10px;z-index:40}
-.side-head{font-size:9px;letter-spacing:1.5px;color:var(--tl);font-weight:700;padding:14px 12px 5px}
-.side-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:8px;font-size:13px;color:var(--tm);border-left:3px solid transparent;margin:1px 0;transition:background .15s,color .15s}
-.side-item:hover{background:var(--hover);color:var(--tx)}
-.side-item.active{background:var(--accent-lt);color:var(--accent);font-weight:600;border-left-color:var(--accent)}
-#side-toggle{display:none;color:#94a3b8;font-size:18px;padding:2px 8px}
-@media(max-width:900px){#side-toggle{display:block}#sidebar{position:fixed;left:-240px;top:52px;transition:left .25s ease;box-shadow:4px 0 24px rgba(0,0,0,.3)}#sidebar.open{left:0}}
-.hidden{display:none!important}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
-.modal{background:var(--white);border:1px solid var(--border);border-radius:14px;width:100%;max-height:90vh;overflow:auto;animation:slideIn .2s ease}
-.modal-header{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
-.modal-body{padding:24px}
-.modal-footer{padding:14px 24px;border-top:1px solid var(--border);display:flex;justify-content:space-between}
-.step-bar{display:flex;gap:3px;padding:10px 24px;border-bottom:1px solid var(--border)}
-.step-bar div{flex:1;height:4px;border-radius:2px;background:var(--border);transition:background .3s}
-.grid{display:grid;gap:14px}
-.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g21{grid-template-columns:2fr 1fr}
-@media(max-width:900px){.g2,.g21,.g3,.g4,.g5{grid-template-columns:1fr}}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GovLeaseAI: find equipment the Government already owns</title>
+<meta name="description" content="GovLeaseAI is a patent-pending AI platform that finds serviceable equipment sitting idle at one Government site and matches it to a purchase request at another, before funds are obligated. Assessed Awardable on the CDAO Tradewinds Solutions Marketplace.">
+<link rel="canonical" href="https://izyglobal.github.io/govleaseai/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GovLeaseAI">
+<meta property="og:title" content="GovLeaseAI: find equipment the Government already owns">
+<meta property="og:description" content="An AI platform that matches idle Government equipment to open purchase requests before funds are obligated. Awardable on Tradewinds.">
+<meta property="og:url" content="https://izyglobal.github.io/govleaseai/">
+<meta property="og:image" content="https://izyglobal.github.io/govleaseai/assets/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A parked yellow excavator with a tag reading Idle 177 days">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7bd24">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/touch-icon.png">
+<link rel="preload" href="assets/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://izyglobal.github.io/govleaseai/#org","name":"Izy Global Services LLC","telephone":"+1-713-992-0481","email":"iar@izymovers.com","address":{"@type":"PostalAddress","addressLocality":"Houston","addressRegion":"TX","addressCountry":"US"},"identifier":[{"@type":"PropertyValue","name":"CAGE","value":"949Y3"},{"@type":"PropertyValue","name":"UEI","value":"WLDNTVNK9SC7"}]},
+{"@type":"SoftwareApplication","name":"GovLeaseAI","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"AI platform that finds idle Government equipment and matches it to open purchase requests before funds are obligated.","keywords":"equipment, inventory, property accountability, asset visibility, equipment utilization, procurement avoidance, idle equipment, asset matching","publisher":{"@id":"https://izyglobal.github.io/govleaseai/#org"},"url":"https://izyglobal.github.io/govleaseai/"}
+]}
+</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<!-- ===== DEMO ENTRY ===== -->
-<div id="login-banner" style="min-height:100vh;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px">
-<div style="background:#1e293b;border:2px solid #334155;border-radius:10px;max-width:640px;width:100%;overflow:hidden">
-<div style="background:#1e40af;padding:18px 26px"><div style="font-size:11px;letter-spacing:2px;color:#93c5fd;font-weight:600">IZY GLOBAL SERVICES LLC</div><div style="font-size:24px;font-weight:800;color:#fff;margin-top:4px">GovLeaseAI</div><div style="font-size:13px;color:#bfdbfe;margin-top:2px">Federal Equipment Utilization Platform — Demonstration Environment</div></div>
-<div style="padding:24px 26px;font-size:13px;line-height:1.7;color:#cbd5e1">
-<p style="margin-bottom:12px">This is a <b style="color:#fff">vendor demonstration</b>. It is not a U.S. Government information system and is not connected to any agency network or record.</p>
-<p style="margin-bottom:12px"><b style="color:#fff">All data shown is synthetic.</b> Sites, assets, requisitions, and transactions are generated for illustration and do not represent real government property.</p>
-<p style="margin-bottom:18px">Nine subsystems are shown end to end: ingestion, normalization, predictive matching, procurement avoidance alerts, reimbursable transfer workflow, condition documentation, damage adjudication, transportation, and cost avoidance.</p>
-<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="font-size:11px;color:#64748b">U.S. Patent Application 19/639,216 · Patent Pending</div>
-<button onclick="doLogin()" id="login-btn" style="background:#fbbf24;color:#0f172a;font-weight:700;padding:12px 32px;border-radius:6px;font-size:14px">Enter Demonstration →</button></div>
-</div></div>
-<div style="margin-top:16px;font-size:10px;color:#64748b">GovLeaseAI — DEMO ENVIRONMENT · izyglobal.github.io/govleaseai</div>
-</div>
+<header class="top">
+ <div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#f7bd24"/><circle cx="16" cy="6.5" r="2.2" fill="#20262b"/><path d="M7 23.5 14 15l4 4 7-8.5" fill="none" stroke="#20262b" stroke-width="3"/><circle cx="7" cy="23.5" r="3" fill="#20262b"/><circle cx="25" cy="10.5" r="3" fill="#20262b"/></svg>GovLeaseAI</a>
+  <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+   <a href="#try">Try it</a>
+   <a href="#how">How it works</a>
+   <a href="buy.html">How to buy</a>
+   <a href="#company">Company</a>
+   <a href="#contact">Contact</a>
+   <a class="btn" href="demo.html">Open the demo</a>
+  </nav>
+ </div>
+</header>
 
-<div id="app" class="hidden" style="min-height:100vh;display:flex;flex-direction:column">
+<main id="main">
 
-<!-- NAV -->
-<nav style="background:var(--navy);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:60">
-<div style="display:flex;align-items:center;gap:10px"><button id="side-toggle" onclick="toggleSidebar()">☰</button><div style="font-size:18px;font-weight:800;color:#fff;letter-spacing:.5px">GovLeaseAI</div><span style="font-size:9px;letter-spacing:1.5px;color:#64748b;border:1px solid #334155;padding:2px 8px;border-radius:10px;margin-left:4px">v1.0</span></div>
-<div style="display:flex;align-items:center;gap:12px"><button onclick="toggleTheme()" id="theme-btn" title="Toggle Command/Light mode" style="color:#94a3b8;font-size:14px;padding:4px 8px;border:1px solid #334155;border-radius:6px">🌙</button><div style="position:relative"><button onclick="toggleBell()" style="color:#94a3b8;font-size:16px;position:relative;padding:4px">🔔<span id="bell-badge" style="display:none;position:absolute;top:-2px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:700;min-width:15px;height:15px;border-radius:8px;align-items:center;justify-content:center;padding:0 3px">0</span></button><div id="bell-drop" class="hidden card" style="position:absolute;right:0;top:36px;width:300px;z-index:150;max-height:320px;overflow:auto"></div></div><button onclick="startTour()" style="color:#93c5fd;font-size:11px;font-weight:600;border:1px solid #334155;padding:5px 12px;border-radius:6px;white-space:nowrap">▶ Tour</button><span style="font-size:11px;color:#94a3b8;white-space:nowrap">Ismaila Raji · Demo Admin</span><div style="width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0">IR</div></div>
-</nav>
+<!-- ================= First screen ================= -->
+<style>
+.hero{position:relative;background:linear-gradient(#a9d5ec,#e4f2f8 78%);overflow:hidden}
+.hero .wrap{position:relative;z-index:2;padding-block:clamp(36px,3.8vw,60px) 200px;min-height:700px}
+.hero h1{font-size:clamp(36px,4.2vw,56px);max-width:11em}
+.hero .copy{max-width:570px}
+.hero .lede{font-weight:500}
+.hero .btns{margin-top:28px}
+.yard{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.yard text{font-family:var(--head)}
+.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3.5deg)}to{transform:rotate(3deg)}}
+.strip{background:var(--yellow)}
+.strip ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.strip li{padding:26px 34px 28px 0;position:relative}
+.strip li+li{padding-left:44px}
+.strip li+li::before{content:"";position:absolute;left:0;top:34px;width:22px;height:22px;border-top:4px solid var(--ink);border-right:4px solid var(--ink);transform:rotate(45deg) scale(.72)}
+.strip b{display:block;font:700 23px/1.2 var(--head)}
+@media(max-width:900px){
+ .hero .wrap{min-height:0;padding-bottom:min(80vw,470px)}
+ .hero .yard{top:auto;height:min(84vw,500px)}
+ .strip ol{grid-template-columns:1fr}.strip li,.strip li+li{padding:18px 0 18px 40px}.strip li:first-child{padding-left:0}.strip li+li{border-top:2px solid rgba(32,38,43,.22)}.strip li+li::before{top:24px;left:4px;transform:rotate(135deg) scale(.72)}
+}
+</style>
+<section class="hero">
+ <svg class="yard" id="yard" viewBox="-760 -50 2200 750" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="An excavator and a generator parked in an equipment yard with weeds growing around them. The excavator carries a tag that reads: Idle 177 days.">
+  <defs>
+   <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd049"/><stop offset="1" stop-color="#f3b115"/></linearGradient>
+   <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9a50f"/><stop offset="1" stop-color="#c98706"/></linearGradient>
+   <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f6fb"/><stop offset="1" stop-color="#8fbfd6"/></linearGradient>
+   <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5d9d6"/><stop offset="1" stop-color="#bfc5c2"/></linearGradient>
+   <g id="weed"><path d="M0 0C-3-14-12-22-19-25-11-17-7-9-5 0ZM0 0C-2-20-3-31 1-40 5-29 5-15 4 0ZM3 0C6-14 13-23 22-28 17-18 12-9 8 0Z" fill="#5d8a3c"/><path d="M1 0C0-12-6-20-11-24-6-15-4-8-3 0ZM5 0C8-9 15-14 21-15 16-9 12-5 10 0Z" fill="#7fab54"/></g>
+  </defs>
+  <!-- far hills and sheds -->
+  <path d="M-760 500C-600 462-420 492-260 476S-60 512 0 505C150 470 280 488 430 470S760 440 930 462s330-26 510-4v130H-760Z" fill="#a9c9d3"/>
+  <path d="M-760 522C-520 500-240 536 0 530C220 505 420 522 640 508s520-22 800-2v90H-760Z" fill="#94b7bd"/>
+  <g><path d="M470 535v-52l74-28 74 28v52Z" fill="#cfdadd"/><path d="M544 455l74 28v52h-74Z" fill="#bccace"/><path d="M490 535v-34h36v34ZM566 535v-34h36v34Z" fill="#8fa3a9"/>
+   <path d="M1290 535v-66l80-26 80 26v66Z" fill="#cfdadd"/><path d="M1308 535v-42h50v42ZM1376 535v-42h50v42Z" fill="#8fa3a9"/></g>
+  <!-- fence -->
+  <g stroke="#7e9298" stroke-width="3" fill="none"><path d="M-760 520H1440M-760 556H1440" stroke-width="1.6"/><path d="M-690 512v60M-570 512v60M-450 512v60M-330 512v60M-210 512v60M-90 512v60M30 512v60M150 512v60M270 512v60M390 512v60M510 512v60M630 512v60M750 512v60M870 512v60M990 512v60M1110 512v60M1230 512v60M1350 512v60"/></g>
+  <!-- concrete apron -->
+  <path d="M-760 566H1440V700H-760Z" fill="url(#g4)"/>
+  <path d="M-760 566h2200v7H-760Z" fill="#a9b0ad"/>
+  <g stroke="#a4aba8" stroke-width="2.5" fill="none"><path d="M-760 640H1440"/><path d="M-560 572-900 700M-300 572-560 700M-46 572-230 700M212 572 96 700M470 572 418 700M728 572 742 700M986 572 1066 700M1244 572 1390 700"/><path d="M560 640l18 14 6 22 20 24M1130 640l-14 20 8 18-10 22"/></g>
 
-<!-- BODY: SIDEBAR + CONTENT -->
-<div style="flex:1;display:flex;align-items:stretch;min-height:0">
-<aside id="sidebar"></aside>
-<main id="content" style="flex:1;padding:24px;max-width:1240px;margin:0 auto;width:100%;min-width:0"></main>
-</div>
+  <!-- generator set, left -->
+  <g transform="translate(-10 26)">
+   <path d="M150 632H470L500 618H188Z" fill="#8d9592" opacity=".75"/>
+   <path d="M196 610h252v-14H196Z" fill="#2c3236"/><path d="M180 602 128 616v8l66-12Z" fill="#2c3236"/>
+   <path d="M206 596V494h232v102Z" fill="#667a55"/><path d="M206 596v-34h232v34Z" fill="#566846"/><path d="M200 494h244v-12H200Z" fill="#7c9168"/>
+   <path d="M392 482v-28h12v-12h10v40Z" fill="#3b4246"/>
+   <g fill="#43523a"><path d="M224 514h70v5h-70ZM224 526h70v5h-70ZM224 538h70v5h-70ZM224 550h70v5h-70ZM224 562h70v5h-70Z"/><rect x="312" y="512" width="52" height="66"/><rect x="376" y="512" width="48" height="66"/></g>
+   <rect x="322" y="522" width="32" height="18" fill="#cfe3ea"/><circle cx="330" cy="552" r="4" fill="#d6d9d3"/><circle cx="344" cy="552" r="4" fill="#d6d9d3"/>
+   <circle cx="262" cy="612" r="21" fill="#24292c"/><circle cx="262" cy="612" r="9" fill="#a2aaa7"/><circle cx="382" cy="612" r="21" fill="#24292c"/><circle cx="382" cy="612" r="9" fill="#a2aaa7"/>
+  </g>
+  <use href="#weed" x="196" y="668"/><use href="#weed" x="292" y="670" transform="translate(292 670) scale(1.1) translate(-292 -670)"/><use href="#weed" x="402" y="668"/>
 
-<!-- FOOTER -->
-<footer style="padding:10px 24px;border-top:1px solid var(--border);background:var(--white);display:flex;justify-content:space-between;font-size:10px;color:var(--tl)">
-<span>GovLeaseAI v1.0 · U.S. Patent App. 19/639,216 · Izy Global Services LLC (SDVOSB) · CAGE: 949Y3</span>
-<span style="color:var(--amber);font-weight:600">DEMO — SYNTHETIC DATA — NOT CONNECTED TO GOVERNMENT SYSTEMS</span>
+  <!-- excavator -->
+  <g id="exc">
+   <path d="M640 664H1310L1366 640H760Z" fill="#8d9592" opacity=".8"/>
+   <!-- boom, behind cab -->
+   <path d="M1096 500 1040 520C1000 420 952 320 902 268L772 262 768 226 910 212C985 252 1050 360 1108 470Z" fill="url(#g1)"/>
+   <path d="M1040 520C1000 420 952 320 902 268L772 262 770 247 908 250C962 304 1012 402 1062 512Z" fill="#cf8f08"/>
+      <path d="M1022 512 934 330" stroke="#5a6469" stroke-width="15" stroke-linecap="round"/><path d="M975 415 930 322" stroke="#dfe5e6" stroke-width="8" stroke-linecap="round"/>
+   <!-- stick cylinder -->
+   <path d="M962 238 850 190" stroke="#5a6469" stroke-width="14" stroke-linecap="round"/><path d="M870 199 800 178" stroke="#dfe5e6" stroke-width="8" stroke-linecap="round"/>
+   <!-- stick -->
+   <path d="M790 158 822 176 812 262 728 512 692 502 748 250Z" fill="url(#g1)"/><path d="M822 176 812 262 728 512 710 507 790 254Z" fill="#cf8f08"/>
+   <path d="M752 272 700 420" stroke="#5a6469" stroke-width="12" stroke-linecap="round"/><path d="M712 388 690 470" stroke="#dfe5e6" stroke-width="7" stroke-linecap="round"/>
+   <!-- bucket -->
+   <path d="M684 476 732 500 772 588C780 622 752 646 716 648L640 650 632 640C640 580 654 520 684 476Z" fill="#3a4247"/><path d="M700 486 732 500 772 588C780 622 752 646 716 648 744 620 738 560 700 486Z" fill="#262c30"/><path d="M632 640l-16 16 26-3 8 9 12-10 10 9 12-10 10 8 10-12-64-1Z" fill="#8c979b"/>
+   <circle cx="784" cy="240" r="13" fill="#2c3236"/><circle cx="784" cy="240" r="5" fill="#cdd4d5"/><circle cx="712" cy="498" r="11" fill="#2c3236"/><circle cx="712" cy="498" r="4" fill="#cdd4d5"/><circle cx="804" cy="176" r="8" fill="#2c3236"/>
+   <!-- tracks -->
+   <path d="M930 580H1258C1296 580 1312 602 1312 620S1296 662 1258 662H930C892 662 876 640 876 620S892 580 930 580Z" fill="#24292c"/>
+   <path d="M932 592H1256C1286 592 1298 606 1298 620S1286 650 1256 650H932C902 650 890 636 890 620S902 592 932 592Z" fill="#4a5358"/>
+   <path d="M958 600h276v18H958Z" fill="#e0a010"/>
+   <circle cx="928" cy="621" r="27" fill="#2c3236"/><circle cx="928" cy="621" r="13" fill="#e0a010"/><circle cx="1260" cy="621" r="27" fill="#2c3236"/><circle cx="1260" cy="621" r="13" fill="#e0a010"/>
+   <g fill="#2c3236"><circle cx="984" cy="636" r="13"/><circle cx="1022" cy="636" r="13"/><circle cx="1060" cy="636" r="13"/><circle cx="1098" cy="636" r="13"/><circle cx="1136" cy="636" r="13"/><circle cx="1174" cy="636" r="13"/><circle cx="1212" cy="636" r="13"/></g>
+   <path d="M932 580h330" stroke="#11161a" stroke-width="7" stroke-dasharray="17 6"/><path d="M932 662h330" stroke="#11161a" stroke-width="7" stroke-dasharray="17 6"/>
+   <path d="M1026 560h150v22h-150Z" fill="#2c3236"/>
+   <!-- house -->
+   <path d="M976 560V494H1086V446H1262C1306 446 1326 470 1326 506V540C1326 552 1318 560 1306 560Z" fill="url(#g1)"/>
+   <path d="M976 560v-20h350c0 12-8 20-20 20Z" fill="#cf8f08"/>
+   <path d="M1244 446h18c44 0 64 24 64 60v34c0 12-8 20-20 20h-62Z" fill="url(#g2)"/>
+   <g fill="#8a5f06"><path d="M1112 468h104v6h-104ZM1112 481h104v6h-104ZM1112 494h104v6h-104ZM1112 507h104v6h-104Z"/></g>
+   <path d="M1142 446v-20h14v-14h12v34Z" fill="#3b4246"/>
+   <path d="M1098 446v-14h34M1184 446v-18h52v18" stroke="#2c3236" stroke-width="5" fill="none"/>
+   <!-- cab -->
+   <path d="M976 540V392C978 356 996 338 1024 338H1078C1092 338 1100 346 1100 360V540Z" fill="#2c3236"/>
+   <path d="M988 470V394C990 368 1002 350 1024 350H1034V470Z" fill="url(#g3)"/><path d="M1046 350h30c8 0 12 4 12 12v108h-42Z" fill="url(#g3)"/><path d="M1000 470 1034 392v78ZM1058 470l30-66v40l-12 26Z" fill="#fff" opacity=".45"/>
+   <path d="M988 482h100v46H988Z" fill="#e7a70f"/><path d="M1070 490v28" stroke="#2c3236" stroke-width="4"/>
+   <path d="M970 332h136v10H970Z" fill="#f3b115"/>
+   <!-- tag -->
+   <g class="sway"><path d="M866 262c-4 18-2 26 0 36" stroke="#2c3236" stroke-width="3" fill="none"/>
+    <path d="M806 316 826 296H906L926 316V404H806Z" fill="#fff"/><path d="M806 316 826 296H906L926 316V404H806Z" fill="none" stroke="#20262b" stroke-width="3"/><circle cx="866" cy="309" r="6" fill="#20262b"/>
+    <text x="866" y="345" text-anchor="middle" font-size="25" font-weight="600" fill="#20262b">Idle</text><text x="866" y="386" text-anchor="middle" font-size="30" font-weight="700" fill="#ad2a1c">177 days</text></g>
+  </g>
+  <g><use href="#weed" x="900" y="676"/><use href="#weed" x="978" y="672"/><use href="#weed" x="1090" y="678"/><use href="#weed" x="1186" y="673"/><use href="#weed" x="1290" y="676"/><use href="#weed" x="660" y="672"/><use href="#weed" x="742" y="670"/><use href="#weed" x="576" y="690"/></g>
+ </svg>
+ <div class="wrap">
+  <div class="copy">
+   <h1>Find the equipment you already own before you buy another</h1>
+   <p class="lede">GovLeaseAI is an AI platform for Government property and contracting teams. It finds serviceable equipment sitting idle at one site and matches it to a purchase request at another, before funds are obligated.</p>
+   <div class="btns"><a class="btn" href="demo.html">Open the demo</a><a class="btn ghost" href="buy.html">See how to buy it</a></div>
+  </div>
+ </div>
+</section>
+<section class="strip" aria-label="An example match">
+ <div class="wrap">
+  <ol>
+   <li><b>A purchase request goes in</b>One 22-ton excavator, $310,000.</li>
+   <li><b>GovLeaseAI finds one idle</b>Same class, good condition, 135 miles away.</li>
+   <li><b>The officer hears first</b>The request is flagged before the money is committed.</li>
+  </ol>
+ </div>
+</section>
+
+<!-- ================= Awardable ================= -->
+<style>
+.award{padding-block:clamp(48px,5.5vw,80px)}
+.award .wrap{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.award img{width:100%;height:auto;display:block}
+.award h2{max-width:20em}
+.award .btns{margin-top:24px}
+@media(max-width:600px){.award .wrap{grid-template-columns:1fr}.award img{width:170px}}
+</style>
+<section class="award">
+ <div class="wrap">
+  <a href="https://www.tradewindai.com" aria-label="Tradewinds Solutions Marketplace website"><img src="assets/tradewinds-awardable-badge.png" width="480" height="480" alt="Awardable badge: Chief Digital and Artificial Intelligence Office, Tradewinds Solutions Marketplace"></a>
+  <div>
+   <h2>Awardable on the Tradewinds Solutions Marketplace</h2>
+   <p class="lede">In November 2026 GovLeaseAI was assessed Awardable for Department of War work on the CDAO's Tradewinds Solutions Marketplace, a repository of post-competition solutions. A Government customer can go to award without running a new competition.</p>
+   <div class="btns"><a class="btn" href="buy.html">How a contracting office buys it</a><a class="btn ghost" href="https://www.tradewindai.com">Find the video on Tradewinds</a></div>
+   <p class="small" style="margin-top:16px">Search the marketplace for “GovLeaseAI”. Viewing the solution video needs a Government login.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ================= Try it ================= -->
+<style>
+.try{background:var(--concrete)}
+.try .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;align-items:end;margin-bottom:34px}
+.try .head .lede{margin:0}
+.rig{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);background:#fff;border:2px solid var(--ink)}
+.rig .left{border-right:2px solid var(--ink);display:flex;flex-direction:column}
+.pick{padding:22px 24px;border-bottom:2px solid var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pick label{font-weight:600;display:block;margin-bottom:6px}
+.pick select{width:100%;min-height:48px;padding:8px 38px 8px 12px;border:2px solid var(--ink);border-radius:4px;font-size:17px;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2320262b' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 14px center}
+#tmap{display:block;width:100%;height:auto;background:#d8ebf4;flex:1}
+.rig .right{padding:24px;display:flex;flex-direction:column;gap:18px}
+.verdict{font:700 27px/1.15 var(--head)}
+.verdict.hit{color:var(--red)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-block:2px solid var(--ink)}
+.nums div{padding:12px 10px 12px 14px}.nums div:first-child{padding-left:0}.nums div+div{border-left:1px solid var(--line)}
+.nums b{display:block;font:700 26px/1.1 var(--head)}.nums span{font-size:15px;color:var(--ink2);line-height:1.3;display:block;margin-top:3px}
+.why{display:grid;gap:9px}.why div{display:grid;grid-template-columns:9.2em 1fr;gap:12px;align-items:center;font-size:16px}
+.why i{display:block;height:12px;background:var(--concrete);position:relative}.why i::before{content:"";position:absolute;inset:0;right:auto;width:var(--w);background:var(--blue);transition:width .35s}
+.others{font-size:16px}.others ul{list-style:none;margin-top:6px}.others li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.try .note{margin-top:16px}
+@media(max-width:960px){.try .head,.rig{grid-template-columns:1fr}.rig .left{border-right:0;border-bottom:2px solid var(--ink)}}
+@media(max-width:520px){.pick{grid-template-columns:1fr;padding:18px}.rig .right{padding:20px 18px}.nums b{font-size:22px}.why div{grid-template-columns:8.4em 1fr}}
+</style>
+<section class="try band" id="try">
+ <div class="wrap">
+  <div class="head"><h2>Write a purchase request and see what is already out there</h2><p class="lede">Pick what you are about to buy and where you need it. The platform checks 13 sample sites across nine organizations and ranks the idle matches.</p></div>
+  <div class="rig">
+   <div class="left">
+    <div class="pick">
+     <div><label for="t-type">What you need</label><select id="t-type"></select></div>
+     <div><label for="t-site">Where you need it</label><select id="t-site"></select></div>
+    </div>
+    <svg id="tmap" viewBox="34 10 916 585" role="img" aria-label="Map of the sample sites"></svg>
+   </div>
+   <div class="right" id="t-out" aria-live="polite"></div>
+  </div>
+  <p class="small note">All equipment, idle time and requests here are made up. The places are real, the records are not. Nothing you choose leaves your browser.</p>
+ </div>
+</section>
+
+<!-- ================= How it works ================= -->
+<style>
+.how .steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:44px;border-top:3px solid var(--ink)}
+.how .steps li{padding:26px 26px 0 0}.how .steps li+li{padding-left:26px;border-left:1px solid var(--line)}
+.how .steps svg{height:104px;width:auto;display:block;margin-bottom:20px}
+.how .steps p{margin-top:8px}
+.how .stop{margin-top:52px;background:var(--ink);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px 56px;padding:clamp(28px,4vw,48px)}
+.how .stop h3{font-size:clamp(26px,2.7vw,34px)}
+@media(max-width:960px){.how .steps{grid-template-columns:1fr 1fr}.how .steps li:nth-child(3){padding-left:0;border-left:0}.how .steps li{padding-bottom:26px}.how .stop{grid-template-columns:1fr}}
+@media(max-width:560px){.how .steps{grid-template-columns:1fr}.how .steps li,.how .steps li+li{padding:22px 0;border-left:0}.how .steps li+li{border-top:1px solid var(--line)}.how .steps svg{height:88px}}
+</style>
+<section class="how band" id="how">
+ <div class="wrap">
+  <h2>It works from records you already keep</h2>
+  <p class="lede">Every unit can see its own property book. Almost nobody can see across them. GovLeaseAI works in the space between organizations, on equipment that is still in service and not yet declared excess.</p>
+  <ol class="steps">
+   <li><svg viewBox="0 0 150 104" aria-hidden="true"><path d="M8 12h58l16 16v68H8Z" fill="#eceeec" stroke="#20262b" stroke-width="3"/><path d="M66 12v16h16" fill="none" stroke="#20262b" stroke-width="3"/><path d="M20 42h48M20 55h48M20 68h36M20 81h42" stroke="#20262b" stroke-width="3"/><path d="M60 26h58l16 16v54H60Z" fill="#f7bd24" stroke="#20262b" stroke-width="3"/><path d="M72 56h48M72 69h48M72 82h34" stroke="#20262b" stroke-width="3"/></svg><h3>Read the records</h3><p>Scheduled extracts of property and purchase-request records. No live connection to your systems and no new data entry.</p></li>
+   <li><svg viewBox="0 0 150 104" aria-hidden="true"><path d="M8 20h64v14H8ZM8 46h64v14H8ZM8 72h64v14H8Z" fill="#eceeec" stroke="#20262b" stroke-width="3"/><path d="M8 20h56v14H8ZM8 46h44v14H8Z" fill="#0a56a6" stroke="#20262b" stroke-width="3"/><path d="M8 72h14v14H8Z" fill="#ad2a1c" stroke="#20262b" stroke-width="3"/><path d="m92 27 8 8 14-16M92 53l8 8 14-16" fill="none" stroke="#1c6b45" stroke-width="5"/><path d="M96 72l16 16M112 72 96 88" stroke="#ad2a1c" stroke-width="5"/></svg><h3>Check the data</h3><p>Messy descriptions are cleaned up and scored for confidence. Weak records are set aside for a person, never trusted quietly.</p></li>
+   <li><svg viewBox="0 0 150 104" aria-hidden="true"><path d="M18 78C40 20 100 14 128 50" fill="none" stroke="#0a56a6" stroke-width="5" stroke-dasharray="10 7"/><circle cx="18" cy="80" r="13" fill="#f7bd24" stroke="#20262b" stroke-width="3"/><circle cx="128" cy="54" r="13" fill="#fff" stroke="#ad2a1c" stroke-width="5"/><circle cx="66" cy="84" r="7" fill="#cdd1cf"/><circle cx="92" cy="92" r="7" fill="#cdd1cf"/><circle cx="46" cy="96" r="7" fill="#cdd1cf"/></svg><h3>Match and flag</h3><p>Each idle item is scored against each open request on similarity, distance, availability, value and condition history. A good match flags the purchase.</p></li>
+   <li><svg viewBox="0 0 150 104" aria-hidden="true"><path d="M14 8h82v88H14Z" fill="#fff" stroke="#20262b" stroke-width="3"/><path d="M26 24h58M26 37h58M26 50h40" stroke="#20262b" stroke-width="3"/><path d="M26 80h52" stroke="#20262b" stroke-width="3"/><path d="M30 76c8-14 14-14 14-4s8 2 14-4 8 2 14 4" fill="none" stroke="#0a56a6" stroke-width="3.5"/><path d="m84 76 40-44 12 11-40 44-15 4Z" fill="#f7bd24" stroke="#20262b" stroke-width="3"/></svg><h3>Draft the transfer</h3><p>The AI drafts the loan or transfer package, including the funds-transfer documents, with a recall clause that protects the lender.</p></li>
+  </ol>
+  <div class="stop"><h3>Then it stops and waits for a person</h3><p>An authorized official makes every decision. No generative AI is used in any decision, and nothing moves, transfers or gets paid without a signature. When an official declines a match, the platform learns from the reason.</p></div>
+ </div>
+</section>
+
+<!-- ================= Where it fits ================= -->
+<style>
+.fits{background:var(--sky2)}
+.life{list-style:none;display:grid;grid-template-columns:1fr 1.15fr 2.2fr 1.15fr 1fr;margin-top:40px;gap:4px}
+.life li{background:#fff;padding:20px 18px;min-height:150px}
+.life b{font:700 21px/1.2 var(--head);display:block}
+.life li p{font-size:16px;margin-top:6px;line-height:1.45}
+.life .us{background:var(--yellow);padding:20px 24px}
+.life .us b{font-size:26px}
+.rule{margin-top:36px;max-width:78ch}
+@media(max-width:900px){.life{grid-template-columns:1fr}.life li{min-height:0;padding:16px 20px}}
+</style>
+<section class="fits band">
+ <div class="wrap">
+  <h2>The gap is between “stopped using it” and “declared it excess”</h2>
+  <ol class="life">
+   <li><b>Buy</b><p>A requirement is funded and awarded.</p></li>
+   <li><b>In use</b><p>The unit works it every day.</p></li>
+   <li class="us"><b>Idle, still on the books</b><p>It can sit for months while another site buys or rents the same thing. GovLeaseAI works here.</p></li>
+   <li><b>Declared excess</b><p>Other agencies can finally see it.</p></li>
+   <li><b>Disposal</b><p>Donated, sold or scrapped.</p></li>
+  </ol>
+  <p class="rule">The rules already point this way. <a href="https://www.acquisition.gov/far/part-8">FAR Part 8</a> puts an agency's own inventory first, then excess from other agencies, ahead of buying new. <a href="https://www.ecfr.gov/current/title-41/subtitle-C/chapter-102/subchapter-B/part-102-36">41 CFR 102-36</a> requires agencies to consider excess property before authorizing a new purchase. GovLeaseAI gives the people who follow those rules something to look at while the equipment is still in service.</p>
+ </div>
+</section>
+
+<!-- ================= Who it helps ================= -->
+<style>
+.who .rows{margin-top:36px;border-top:3px solid var(--ink)}
+.who .rows>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 48px;padding:22px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.who .rows>div{grid-template-columns:1fr}}
+</style>
+<section class="who band">
+ <div class="wrap">
+  <h2>What each office gets</h2>
+  <div class="rows">
+   <div><h3>Contracting officers</h3><p>A flag on the request before obligation, with the matched item, its distance and its condition, and a file that shows the check was made.</p></div>
+   <div><h3>Property book and accountable officers</h3><p>Hashed photo, diagnostic and checklist evidence at every handoff, so damage is settled on evidence and the lending unit does not absorb it.</p></div>
+   <div><h3>Logistics and resource managers</h3><p>One view of idle time across sites, the avoided cost of each match, and a transfer package ready for signature.</p></div>
+   <div><h3>Readiness</h3><p>Equipment that already exists can be working in days. A new acquisition takes weeks to months. The recall clause lets the lender take it back when the mission changes.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= Start small ================= -->
+<style>
+.start{background:var(--yellow)}
+.start .two{display:grid;grid-template-columns:1fr 1.3fr;gap:0;margin-top:36px;border:2px solid var(--ink);background:#fff}
+.start .two>div{padding:clamp(22px,3vw,36px)}.start .two>div+div{border-left:2px solid var(--ink)}
+.start .big{font:700 clamp(34px,4.4vw,56px)/1 var(--head);display:block;margin-bottom:12px}
+.start .btns{margin-top:30px}
+@media(max-width:760px){.start .two{grid-template-columns:1fr}.start .two>div+div{border-left:0;border-top:2px solid var(--ink)}}
+</style>
+<section class="start band">
+ <div class="wrap">
+  <h2>Start with one extract, then two sites</h2>
+  <div class="two">
+   <div><span class="big">30 days</span><h3>No-cost product evaluation</h3><p style="margin-top:8px">You provide one equipment extract and one purchase-request extract. You get back a match report on your own data. No contract is needed.</p></div>
+   <div><span class="big">6 months</span><h3>Fixed-price pilot</h3><p style="margin-top:8px">Two sites, one class of equipment. You get measured results: match rate, avoided obligations, lead-time days returned to the mission, and a data-quality profile of the participating records.</p></div>
+  </div>
+  <div class="btns"><a class="btn" href="#contact">Ask for an evaluation</a><a class="btn ghost" href="buy.html">Contracting routes</a></div>
+ </div>
+</section>
+
+<!-- ================= Company ================= -->
+<style>
+.co .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);margin-top:12px}
+.co dl{margin:0;border-top:3px solid var(--ink)}
+.co dl div{display:grid;grid-template-columns:11em 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.co dt{font-weight:600}.co dd{margin:0}
+.co ul{list-style:none;margin-top:28px;border-top:3px solid var(--ink)}.co li{padding:16px 0;border-bottom:1px solid var(--line)}
+.co li b{font:700 21px/1.25 var(--head);display:block}
+@media(max-width:860px){.co .cols{grid-template-columns:1fr}}
+@media(max-width:480px){.co dl div{grid-template-columns:1fr;gap:0}}
+</style>
+<section class="co band" id="company">
+ <div class="wrap">
+  <div class="cols">
+   <div>
+    <h2>Built by someone who has been on both sides of the purchase</h2>
+    <p class="lede">Ismaila Raji spent ten years in U.S. Army logistics. Then his company supplied generators, trailers and construction machinery to Army units. GovLeaseAI comes from watching sites buy what others had parked.</p>
+    <ul>
+     <li><b>Department of the Army</b>Prime awards in fiscal years 2022 and 2023, including a 500 kW generator set at Fort Leavenworth (W911S2-23-P-1221).</li>
+     <li><b>Department of Veterans Affairs</b>Medical device courier and logistics services for the Tennessee Valley Healthcare System (36C24925P0596), with a period of performance through July 2030.</li>
+     <li><b>Commercial logistics</b>The same method, applied by hand, measured a 19% reduction in unnecessary procurement.</li>
+    </ul>
+   </div>
+   <div>
+    <dl>
+     <div><dt>Company</dt><dd>Izy Global Services LLC, Houston, Texas</dd></div>
+     <div><dt>Certification</dt><dd>SBA-certified Service-Disabled Veteran-Owned Small Business (SDVOSB)</dd></div>
+     <div><dt>Status</dt><dd>Small Disadvantaged Business, nontraditional defense contractor</dd></div>
+     <div><dt>CAGE</dt><dd>949Y3</dd></div>
+     <div><dt>UEI</dt><dd>WLDNTVNK9SC7</dd></div>
+     <div><dt>NAICS</dt><dd>541715, 541511, 541614, 492110</dd></div>
+     <div><dt>Patent</dt><dd>Pending, U.S. Application 19/639,216</dd></div>
+     <div><dt>Federal prime awards</dt><dd>22 since April 2022</dd></div>
+    </dl>
+    <p style="margin-top:22px"><a class="btn ghost" href="assets/GovLeaseAI_Capability_Statement.pdf">Capability statement (PDF)</a></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= Questions ================= -->
+<style>
+.qa{background:var(--concrete)}
+.qa .list{margin-top:30px;border-top:3px solid var(--ink)}
+.qa details{border-bottom:1px solid #b9bfbc}
+.qa summary{cursor:pointer;font:600 21px/1.3 var(--head);padding:18px 44px 18px 0;list-style:none;position:relative}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"";position:absolute;right:8px;top:23px;width:11px;height:11px;border-right:3px solid;border-bottom:3px solid;transform:rotate(45deg)}
+.qa details[open] summary::after{transform:rotate(225deg);top:29px}
+.qa details p{padding-bottom:22px;max-width:76ch}
+</style>
+<section class="qa band">
+ <div class="wrap">
+  <h2>Questions we get</h2>
+  <div class="list">
+   <details open><summary>What do you need from us to start?</summary><p>One batch extract of property records and one of open purchase requests, in whatever format your systems already produce. There is no new data entry and no connection to your network.</p></details>
+   <details><summary>Does the AI decide anything?</summary><p>No. It scores, ranks and drafts. An authorized official accepts or declines each match and signs each transfer. No generative AI is used in any decision.</p></details>
+   <details><summary>Can the lending unit get its equipment back?</summary><p>Yes. Each drafted transfer carries a priority-recall clause, and the condition of the item is recorded at both ends, so the lender keeps its readiness and is not left with the repair bill.</p></details>
+   <details><summary>What if our records are wrong or incomplete?</summary><p>We expect that. Every record gets a confidence score. Weak ones go to a person for review, and each correction teaches the platform to read that source better.</p></details>
+   <details><summary>How is this different from the excess property process?</summary><p>Excess property programs start once an owner declares an item excess. GovLeaseAI looks at the time before that, while the item is still in service with its owner. If nobody needs it, it goes to excess as usual.</p></details>
+   <details><summary>Can a civilian agency use it?</summary><p>The platform is built for any Federal organization with property records. Tradewinds is run for the Department of War. Civilian offices should ask <a href="mailto:success@tradewindai.com">success@tradewindai.com</a> whether they can award through it, or talk to us about other routes.</p></details>
+   <details><summary>Is the demo connected to any Government system?</summary><p>No. It runs entirely in your browser on made-up records. It makes no calls to any agency system and stores nothing on a server.</p></details>
+  </div>
+ </div>
+</section>
+
+<!-- ================= Contact ================= -->
+<style>
+.contact .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(32px,5vw,80px)}
+.contact .who2{margin-top:26px;font-size:19px;line-height:1.7}.contact .who2 a{font-weight:600}
+.contact form{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;border-top:3px solid var(--ink);padding-top:24px}
+.contact label{font-weight:600;display:block;margin-bottom:6px}
+.contact input,.contact select,.contact textarea{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:4px;padding:10px 12px;background:#fff;font-size:17px}
+.contact textarea{min-height:112px;resize:vertical}
+.contact .full{grid-column:1/-1}
+#done{border:2px solid var(--ink);background:var(--sky2);padding:18px;white-space:pre-wrap;font-size:16px;overflow-wrap:anywhere}
+@media(max-width:860px){.contact .cols{grid-template-columns:1fr}}
+@media(max-width:560px){.contact form{grid-template-columns:1fr}}
+</style>
+<section class="contact band" id="contact">
+ <div class="wrap">
+  <div class="cols">
+   <div>
+    <h2>Ask for a 30&#8209;minute briefing</h2>
+    <p class="lede">We meet by video. Tell us the equipment you manage or buy and we will bring a walkthrough that fits it.</p>
+    <p class="who2">Ismaila Raji, Chief Executive Officer<br><a href="mailto:iar@izymovers.com">iar@izymovers.com</a><br><a href="tel:+17139920481">713-992-0481</a></p>
+   </div>
+   <form id="ask">
+    <div><label for="f-name">Your name</label><input id="f-name" autocomplete="name" required></div>
+    <div><label for="f-org">Organization</label><input id="f-org" autocomplete="organization" required></div>
+    <div class="full"><label for="f-want">I would like</label><select id="f-want"><option>A 30-minute video briefing</option><option>A no-cost 30-day evaluation</option><option>Help buying through Tradewinds</option><option>To discuss teaming</option></select></div>
+    <div class="full"><label for="f-msg">What equipment do you manage or buy?</label><textarea id="f-msg"></textarea></div>
+    <div class="full"><p class="small" style="margin-bottom:14px">Please do not include controlled or classified information.</p><div class="btns"><button class="btn">Write the email</button><button class="btn ghost" type="button" id="copy" hidden>Copy the text</button></div></div>
+    <div class="full" id="done" hidden role="status"></div>
+   </form>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="foot">
+ <div class="wrap">
+  <div class="cols">
+   <div><h2>GovLeaseAI</h2><p>An AI platform by Izy Global Services LLC, an SBA-certified Service-Disabled Veteran-Owned Small Business in Houston, Texas.</p><p style="margin-top:12px">CAGE 949Y3<br>UEI WLDNTVNK9SC7</p></div>
+   <div><h2>Site</h2><ul><li><a href="demo.html">Demo</a></li><li><a href="buy.html">How to buy</a></li><li><a href="assets/GovLeaseAI_Capability_Statement.pdf">Capability statement (PDF)</a></li><li><a href="notices.html">Privacy and accessibility</a></li></ul></div>
+   <div><h2>Contact</h2><ul><li><a href="mailto:iar@izymovers.com">iar@izymovers.com</a></li><li><a href="tel:+17139920481">713-992-0481</a></li><li><a href="https://www.tradewindai.com">tradewindai.com</a></li></ul></div>
+  </div>
+  <p class="fine">GovLeaseAI is a commercial product. This is not a Government website. It is not endorsed by, or connected to, any Government agency. Awardable is a Tradewinds assessment result, not an endorsement. All demonstration data is made up. Patent pending, U.S. Application 19/639,216.</p>
+ </div>
 </footer>
-</div>
 
-<!-- MODAL CONTAINER -->
-<div id="modal-overlay" class="overlay hidden" onclick="closeModal()"><div id="modal-content" class="modal" style="max-width:720px" onclick="event.stopPropagation()"></div></div>
-
-<script>
-// ===== THEME (Command Mode default) =====
-let theme="light";try{theme=localStorage.getItem("glai-theme")||"light"}catch(e){}
-function applyTheme(){document.documentElement.setAttribute("data-theme",theme);const b=document.getElementById("theme-btn");if(b)b.textContent=theme==="cmd"?"☀":"🌙"}
-function toggleTheme(){theme=theme==="cmd"?"light":"cmd";try{localStorage.setItem("glai-theme",theme)}catch(e){}applyTheme()}
-applyTheme();
-// ===== DATA ENGINE =====
-const INST=[{id:"hood",name:"Fort Cavazos",branch:"Army",state:"TX",lat:31.13,lng:-97.78},{id:"bliss",name:"Fort Bliss",branch:"Army",state:"TX",lat:31.81,lng:-106.42},{id:"sill",name:"Fort Sill",branch:"Army",state:"OK",lat:34.65,lng:-98.40},{id:"polk",name:"Fort Johnson",branch:"Army",state:"LA",lat:31.05,lng:-93.20},{id:"lejeune",name:"Camp Lejeune",branch:"Marines",state:"NC",lat:34.62,lng:-77.35},{id:"pendleton",name:"Camp Pendleton",branch:"Marines",state:"CA",lat:33.30,lng:-117.35},{id:"norfolk",name:"NB Norfolk",branch:"Navy",state:"VA",lat:36.95,lng:-76.33},{id:"ellsworth",name:"Ellsworth AFB",branch:"Air Force",state:"SD",lat:44.15,lng:-103.10},{id:"gsafleet",name:"GSA Fleet — Fort Worth",branch:"GSA",state:"TX",lat:32.75,lng:-97.33},{id:"jsc",name:"NASA Johnson SC",branch:"NASA",state:"TX",lat:29.55,lng:-95.09},{id:"tvhs",name:"VA Tennessee Valley HCS",branch:"VA",state:"TN",lat:35.85,lng:-86.39},{id:"srs",name:"DOE Savannah River",branch:"DOE",state:"SC",lat:33.30,lng:-81.70},{id:"usfs",name:"USDA Forest Svc R8",branch:"USDA",state:"GA",lat:33.75,lng:-84.39}];
-
-const EQT=[{type:"CAT D6 Bulldozer",nsn:"3805-01-456-7890",cost:285000,img:"https://images.unsplash.com/photo-1621922688758-8d99f5697d02?w=300&h=200&fit=crop"},{type:"CAT 320 Excavator",nsn:"3805-01-567-8901",cost:342000,img:"https://images.unsplash.com/photo-1580901368919-7738efb0f228?w=300&h=200&fit=crop"},{type:"CAT 140M Grader",nsn:"3805-01-234-5678",cost:410000,img:"https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=300&h=200&fit=crop"},{type:"CAT 950 Wheel Loader",nsn:"3805-01-678-9012",cost:265000,img:"https://images.unsplash.com/photo-1629118573298-eed895217e69?w=300&h=200&fit=crop"},{type:"CASE 580 Backhoe",nsn:"3805-01-345-6789",cost:112000,img:"https://images.unsplash.com/photo-1621922688758-8d99f5697d02?w=300&h=200&fit=crop"},{type:"Bobcat T770 Skid Steer",nsn:"3805-01-789-0123",cost:78000,img:"https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=300&h=200&fit=crop"}];
-
-const DEMANDS=[{id:"D1",instId:"bliss",type:"CAT D6 Bulldozer",ug:"High",date:"03/01/2026",rq:"W91247-26-R-0042",est:285000},{id:"D2",instId:"sill",type:"CAT 320 Excavator",ug:"Medium",date:"02/20/2026",rq:"W91247-26-R-0058",est:342000},{id:"D3",instId:"lejeune",type:"CAT 950 Wheel Loader",ug:"High",date:"03/10/2026",rq:"W91247-26-R-0061",est:265000},{id:"D4",instId:"pendleton",type:"CASE 580 Backhoe",ug:"Low",date:"03/05/2026",rq:"M67004-26-R-0019",est:112000},{id:"D5",instId:"norfolk",type:"CAT 140M Grader",ug:"Medium",date:"02/28/2026",rq:"N00189-26-R-0033",est:410000},{id:"D6",instId:"hood",type:"CAT 320 Excavator",ug:"High",date:"03/12/2026",rq:"W91247-26-R-0067",est:342000},{id:"D7",instId:"polk",type:"Bobcat T770 Skid Steer",ug:"High",date:"03/15/2026",rq:"W91247-26-R-0071",est:78000},{id:"D8",instId:"jsc",type:"CAT 320 Excavator",ug:"High",date:"03/08/2026",rq:"80JSC026R0014",est:342000},{id:"D9",instId:"srs",type:"CAT D6 Bulldozer",ug:"Medium",date:"03/11/2026",rq:"89303326REM0021",est:285000},{id:"D10",instId:"tvhs",type:"CASE 580 Backhoe",ug:"Low",date:"03/14/2026",rq:"36C24926Q0088",est:112000}];
-
-function rng(s){return function(){s=(s*16807)%2147483647;return(s-1)/2147483646}}
-const equipment=[];
-(function(){const r=rng(42);let id=1000;INST.forEach(inst=>{const n=6+Math.floor(r()*10);for(let i=0;i<n;i++){const eq=EQT[Math.floor(r()*EQT.length)];const sw=[.28,.38,.1,.04,.2];let rv=r(),c=0,si=0;for(let s=0;s<sw.length;s++){c+=sw[s];if(rv<c){si=s;break}}const ut=si===1?Math.floor(r()*22):si===0?40+Math.floor(r()*55):Math.floor(r()*55);const di=si===1?15+Math.floor(r()*110):0;const hrs=1000+Math.floor(r()*7000);equipment.push({id:"C-"+String(++id).padStart(5,"0"),type:eq.type,nsn:eq.nsn,cost:eq.cost,img:eq.img,instId:inst.id,instName:inst.name,branch:inst.branch,state:inst.state,status:["Active","Idle","Maintenance","In-Transit","Reserved"][si],util:ut,idle:di,cond:r()>.18?"Good":"Fair",hours:hrs})}})})();
-
-function havDist(a,b){const la=INST.find(i=>i.id===a),lb=INST.find(i=>i.id===b);if(!la||!lb)return 9999;const R=3959,x=(lb.lat-la.lat)*Math.PI/180,y=(lb.lng-la.lng)*Math.PI/180,z=Math.sin(x/2)**2+Math.cos(la.lat*Math.PI/180)*Math.cos(lb.lat*Math.PI/180)*Math.sin(y/2)**2;return Math.round(R*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z)))}
-
-const matches=[];
-DEMANDS.forEach(d=>{equipment.filter(e=>e.type===d.type&&e.status==="Idle"&&e.cond==="Good"&&e.instId!==d.instId).forEach(e=>{const ds=havDist(e.instId,d.instId),tc=Math.round(ds*4.2+1200);const fes=.95,gps=Math.max(0,1-ds/2000),tas=Math.min(1,e.idle/90),fvs=e.cost>1e5?.9:.5,ocs=e.cond==="Good"?.95:.7;const cp=parseFloat((fes*.25+gps*.2+tas*.25+fvs*.15+ocs*.15).toFixed(3));matches.push({id:"M-"+String(matches.length+1).padStart(3,"0"),demId:d.id,dem:d,eqId:e.id,eq:e,type:e.type,img:e.img,src:INST.find(i=>i.id===e.instId),dst:INST.find(i=>i.id===d.instId),dist:ds,tc,av:e.cost-tc,cp,fes,gps:parseFloat(gps.toFixed(3)),tas:parseFloat(tas.toFixed(3)),fvs,ocs,xs:INST.find(i=>i.id===e.instId).branch!==INST.find(i=>i.id===d.instId).branch})})});
-matches.sort((a,b)=>b.cp-a.cp);matches.splice(20);
-
-const idleCount=equipment.filter(e=>e.status==="Idle").length;
-const totalCA=matches.reduce((s,m)=>s+m.av,0);
-const xsCount=matches.filter(m=>m.xs).length;
-
-// ===== HELPERS =====
-const bColors={Army:"#059669",Marines:"#ef4444",Navy:"#3b82f6","Air Force":"#a78bfa",High:"#ef4444",Medium:"#f59e0b",Low:"#94a3b8",Active:"#059669",Idle:"#f59e0b",Maintenance:"#ef4444","In-Transit":"#3b82f6",Reserved:"#94a3b8",Good:"#059669",Fair:"#f59e0b","Cross-Agency":"#a78bfa",HUMAN:"#f59e0b",AUTO:"#059669",Indexed:"#059669",Mapped:"#3b82f6",Quarantined:"#ef4444","Heuristic Suggestion":"#f59e0b","Manual Review":"#ef4444","GSA":"#0ea5e9","NASA":"#dc2626","VA":"#7c3aed","DOE":"#059669","USDA":"#65a30d"};
-function badge(text){const c=bColors[text]||"var(--tl)";return `<span class="badge" style="background:${c}15;color:${c};border:1px solid ${c}30">${text}</span>`}
-function pb(val,max=100,color="var(--accent)"){const p=Math.min(100,val/max*100);return `<div class="pb"><div class="pb-fill" style="width:${p}%;background:${color}"></div></div>`}
-function $(id){return document.getElementById(id)}
-function fmt(n){return n.toLocaleString()}
-
-// ===== LIVE FX: counters, sparklines, activity feed =====
-function spark(data,color){const w=72,h=26,mx=Math.max(...data),mn=Math.min(...data);const pts=data.map((v,i)=>((i/(data.length-1)*w).toFixed(1))+","+((h-3-(v-mn)/(mx-mn||1)*(h-6)).toFixed(1))).join(" ");const last=pts.split(" ").pop().split(",");return `<svg width="${w}" height="${h}" style="display:block;opacity:.9"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.5" fill="${color}"/></svg>`}
-function animateCount(el){const target=parseFloat(el.dataset.t),dec=+(el.dataset.d||0),pre=el.dataset.p||"",suf=el.dataset.s||"";const t0=performance.now();function step(t){const p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3);el.textContent=pre+(target*e).toFixed(dec)+suf;if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
-const ACTIVITY=[];let bellCount=0;
-function pushActivity(ev){ACTIVITY.unshift(ev);if(ACTIVITY.length>30)ACTIVITY.pop();bellCount++;const bb=$("bell-badge");if(bb){bb.textContent=bellCount;bb.style.display="flex"}const feed=$("act-feed");if(feed){const d=document.createElement("div");d.style.cssText="padding:9px 14px;border-bottom:1px solid var(--border-lt);font-size:12px;display:flex;gap:8px;animation:fadeUp .4s ease";d.innerHTML=`<span>${ev.i}</span><div style="flex:1"><div>${ev.t}</div><div style="font-size:10px;color:var(--tl)" class="mono">${ev.ts}</div></div>`;feed.prepend(d);while(feed.children.length>9)feed.lastChild.remove()}}
-function genActivity(){const r=Math.random(),m=matches[Math.floor(Math.random()*matches.length)],e=equipment[Math.floor(Math.random()*equipment.length)],ts=new Date().toLocaleTimeString("en-US",{hour12:false});
-if(r<.25)return{i:"🎯",t:`Match signal: <b>${m.type.split(" ").slice(-1)[0]}</b> ${m.src.name} → ${m.dst.name} · <b style="color:var(--green)">$${(m.av/1000).toFixed(0)}K</b>`,ts};
-if(r<.45)return{i:"🚫",t:`Requisition <span class="mono">${m.dem.rq}</span> flagged — idle asset ${m.dist} mi away`,ts};
-if(r<.6)return{i:"🔐",t:`Authorized-official token validated — transfer execution resumed`,ts};
-if(r<.75)return{i:"📸",t:`Condition baseline hashed — <span class="mono">${e.id}</span> at ${e.instName}`,ts};
-if(r<.88)return{i:"📥",t:`${Math.random()<.5?"DPAS":"Agency property system"} extract ingested — ${40+Math.floor(Math.random()*30)} records · ${Math.floor(Math.random()*3)} quarantined`,ts};
-return{i:"📊",t:`OCS updated: ${e.instName} → <b>0.9${Math.floor(Math.random()*50+10)}</b>`,ts}}
-let actTimer=null;
-function startActivityEngine(){if(actTimer)return;pushActivity(genActivity());pushActivity(genActivity());actTimer=setInterval(()=>pushActivity(genActivity()),7000)}
-function toggleBell(){const d=$("bell-drop");if(!d)return;d.classList.toggle("hidden");if(!d.classList.contains("hidden")){bellCount=0;const bb=$("bell-badge");if(bb)bb.style.display="none";d.innerHTML=ACTIVITY.slice(0,6).map(ev=>`<div style="padding:9px 12px;border-bottom:1px solid var(--border-lt);font-size:11px;display:flex;gap:8px;text-align:left"><span>${ev.i}</span><div>${ev.t}<div style="font-size:9px;color:var(--tl)" class="mono">${ev.ts}</div></div></div>`).join("")||`<div style="padding:14px;font-size:11px;color:var(--tl)">No alerts yet</div>`}}
-function initDashFX(){document.querySelectorAll(".cnt").forEach(animateCount);const feed=$("act-feed");if(feed)feed.innerHTML=ACTIVITY.slice(0,9).map(ev=>`<div style="padding:9px 14px;border-bottom:1px solid var(--border-lt);font-size:12px;display:flex;gap:8px"><span>${ev.i}</span><div style="flex:1"><div>${ev.t}</div><div style="font-size:10px;color:var(--tl)" class="mono">${ev.ts}</div></div></div>`).join("")}
-
-// ===== LOGIN =====
-function doLogin(){$("login-banner").classList.add("hidden");$("app").classList.remove("hidden");initApp()}
-
-// ===== APP =====
-let currentTab="dashboard";
-const TABS=[
-{id:"dashboard",label:"Dashboard",icon:"📊",grp:"OVERVIEW"},
-{id:"equipment",label:"Equipment",icon:"🚜",grp:"ASSETS"},
-{id:"normalization",label:"Normalization",icon:"🔄",grp:"ASSETS"},
-{id:"matching",label:"Matching Engine",icon:"🎯",grp:"INTELLIGENCE"},
-{id:"alerts",label:"Procurement Alerts",icon:"🚨",grp:"INTELLIGENCE"},
-{id:"financial",label:"Financial Workflow",icon:"🏦",grp:"EXECUTION"},
-{id:"transportation",label:"Transportation",icon:"🚛",grp:"EXECUTION"},
-{id:"condition",label:"Condition Tracking",icon:"📸",grp:"ACCOUNTABILITY"},
-{id:"adjudication",label:"Damage Adjudication",icon:"⚖️",grp:"ACCOUNTABILITY"},
-{id:"cost",label:"Cost Avoidance",icon:"💰",grp:"ANALYTICS"},
-];
-
-function initApp(){
-const sb=$("sidebar");let html="",lastG="";
-TABS.forEach(t=>{if(t.grp!==lastG){html+=`<div class="side-head">${t.grp}</div>`;lastG=t.grp}
-html+=`<button class="side-item${t.id===currentTab?" active":""}" id="tab-${t.id}" onclick="switchTab('${t.id}')"><span style="font-size:15px">${t.icon}</span><span>${t.label}</span></button>`});
-sb.innerHTML=html;
-renderPage();startActivityEngine();
-}
-
-function switchTab(id){currentTab=id;document.querySelectorAll(".side-item").forEach(el=>el.classList.remove("active"));const a=$("tab-"+id);if(a)a.classList.add("active");const sb=$("sidebar");if(sb)sb.classList.remove("open");renderPage()}
-function toggleSidebar(){const sb=$("sidebar");if(sb)sb.classList.toggle("open")}
-
-function renderPage(){
-const c=$("content");c.style.animation="none";c.offsetHeight;c.style.animation="fadeUp .3s ease forwards";
-switch(currentTab){
-case"dashboard":renderDashboard();break;
-case"equipment":renderEquipment();break;
-case"normalization":renderNormalization();break;
-case"matching":renderMatching();break;
-case"alerts":renderAlerts();break;
-case"financial":renderFinancial();break;
-case"condition":renderCondition();break;
-case"adjudication":renderAdjudication();break;
-case"transportation":renderTransport();break;
-case"cost":renderCostAvoidance();break;
-}}
-
-// ===== DASHBOARD =====
-function mapXY(lat,lng){return[((lng+125)/59*960).toFixed(1),((49-lat)/25*600).toFixed(1)]}
-const US_PATH="M5,14 L33,0 L488,0 L602,24 L659,60 L692,96 L688,175 L748,137 L784,130 L818,96 L870,96 L931,46 L945,101 L895,127 L885,175 L830,204 L814,245 L797,288 L805,331 L750,365 L716,408 L732,533 L726,571 L703,588 L688,516 L667,454 L646,463 L586,475 L504,463 L452,552 L421,542 L384,461 L330,442 L301,413 L228,425 L166,396 L129,396 L107,367 L72,346 L50,298 L21,242 L10,206 L16,134 L16,65 Z";
-
-function renderDashboard(){
-const topMatches=matches.slice(0,4).map(m=>`<tr onclick="openMipr(${matches.indexOf(m)})" style="cursor:pointer"><td style="font-weight:500">${m.type.split(" ").slice(-1)[0]}</td><td style="font-size:11px">${m.src.name} → ${m.dst.name}</td><td style="font-weight:600;color:var(--green)">$${(m.av/1000).toFixed(0)}K</td><td><span style="font-weight:600;color:${m.cp>.8?"var(--green)":"var(--amber)"}">${(m.cp*100).toFixed(0)}%</span></td></tr>`).join("");
-const topDem=DEMANDS.slice(0,4).map(d=>`<tr><td>${INST.find(i=>i.id===d.instId)?.name}</td><td>${d.type.split(" ").slice(-1)[0]}</td><td style="color:var(--tl)">${d.date}</td><td>${badge(d.ug)}</td></tr>`).join("");
-const bars=INST.filter(inst=>matches.some(m=>m.src.name===inst.name)).slice(0,5).map(inst=>{const ia=matches.filter(m=>m.src.name===inst.name).reduce((s,m)=>s+m.av,0);const mx=Math.max(...INST.map(i=>matches.filter(m=>m.src.name===i.name).reduce((s,m)=>s+m.av,0)),1);return`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${inst.name}</span><span style="font-weight:600;color:var(--green)">$${(ia/1000).toFixed(0)}K</span></div><div class="pb"><div class="pb-fill" style="width:${ia/mx*100}%;background:linear-gradient(90deg,var(--accent),var(--green))"></div></div></div>`}).join("");
-
-// Map: routes for top 6 matches + installation dots
-const bcMap={Army:"#059669",Marines:"#dc2626",Navy:"#2563eb","Air Force":"#7c3aed"};
-const routes=matches.slice(0,6).map((m,i)=>{const[x1,y1]=mapXY(m.src.lat,m.src.lng);const[x2,y2]=mapXY(m.dst.lat,m.dst.lng);const mx=(+x1+ +x2)/2,my=Math.min(+y1,+y2)-40;return`<path d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" fill="none" stroke="${m.xs?"#7c3aed":"#2563eb"}" stroke-width="2" stroke-dasharray="6,4" opacity=".7"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.5s" repeatCount="indefinite"/></path>`}).join("");
-const dots=INST.map(inst=>{const[x,y]=mapXY(inst.lat,inst.lng);const c=bcMap[inst.branch];const idleHere=equipment.filter(e=>e.instId===inst.id&&e.status==="Idle").length;return`<g style="cursor:pointer" onclick="switchTab('equipment')"><title>${inst.name} — ${inst.branch} · ${equipment.filter(e=>e.instId===inst.id).length} assets · ${idleHere} idle</title><circle cx="${x}" cy="${y}" r="14" fill="${c}22"><animate attributeName="r" values="14;20;14" dur="2.5s" repeatCount="indefinite"/></circle><circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${+y-22}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--tx)">${inst.name}</text><text x="${x}" y="${+y+28}" text-anchor="middle" font-size="10" fill="var(--tl)">${idleHere} idle</text></g>`}).join("");
-
-// FY26 cumulative trend (seeded synthetic)
-const rr=rng(7);let cum=0;const monthly=Array.from({length:12},()=>{cum+=totalCA/12*(0.5+rr());return cum});const mScale=monthly[11];
-const MOS=["OCT","NOV","DEC","JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP"];
-const tCoords=monthly.map((v,i)=>[40+i*47,152-(v/mScale)*118]);
-const tLine=tCoords.map(c=>c.join(",")).join(" ");
-const tArea="M"+tCoords[0].join(",")+" "+tCoords.slice(1).map(c=>"L"+c.join(",")).join(" ")+` L${tCoords[11][0]},152 L40,152 Z`;
-
-$("content").innerHTML=`
-<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-<div><h1 style="font-size:22px;font-weight:700;margin-bottom:2px">Welcome, Ismaila!</h1>
-<p style="color:var(--tm);font-size:13px">Cross-agency equipment visibility and transfer management</p></div>
-<button onclick="startTour()" class="btn btn-primary" style="display:flex;align-items:center;gap:8px">▶ Guided Demo Tour</button>
-</div>
-<div class="card" style="margin-bottom:16px;background:linear-gradient(90deg,var(--banner-a),var(--banner-b));border-left:4px solid var(--accent)"><div style="padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-<span style="font-size:22px">🇺🇸</span>
-<div style="flex:1;min-width:280px"><div style="font-size:12px;font-weight:700;color:var(--accent)">EXECUTIVE ORDER ALIGNMENT</div>
-<div style="font-size:12px;color:var(--tm)">Direct implementation of the President's March 20, 2025 EO on <b>Eliminating Information Silos</b> and the Feb 26, 2025 <b>Cost Efficiency Initiative</b> — every intercepted procurement is waste eliminated.</div></div>
-</div></div>
-<div class="grid g4" style="margin-bottom:16px">
-<div class="card" style="padding:16px 20px;border-top:3px solid var(--accent)"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font-size:28px;font-weight:700" class="cnt" data-t="${equipment.length}" data-d="0">0</div>${spark([48,52,55,58,61,63,65,equipment.length],"var(--accent)")}</div><div style="font-size:12px;color:var(--tm)">Total Equipment</div><div style="font-size:11px;color:var(--tl)">Heavy equipment · ${INST.length} sites · ${new Set(INST.map(i=>i.branch)).size} agencies</div></div>
-<div class="card" style="padding:16px 20px;border-top:3px solid var(--purple)"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font-size:28px;font-weight:700" class="cnt" data-t="${matches.length}" data-d="0">0</div>${spark([8,11,13,14,16,17,19,matches.length],"var(--purple)")}</div><div style="font-size:12px;color:var(--tm)">AI Matches</div><div style="font-size:11px;color:var(--tl)">${xsCount} cross-agency opportunities</div></div>
-<div class="card" style="padding:16px 20px;border-top:3px solid var(--amber)"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font-size:28px;font-weight:700;color:var(--amber)" class="cnt" data-t="${idleCount}" data-d="0">0</div>${spark([31,29,30,28,27,26,25,idleCount],"var(--amber)")}</div><div style="font-size:12px;color:var(--tm)">Idle Equipment</div><div style="font-size:11px;color:var(--tl)">Redeployable before excess declaration</div></div>
-<div class="card" style="padding:16px 20px;border-top:3px solid var(--green)"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font-size:28px;font-weight:700;color:var(--green)" class="cnt" data-t="${(totalCA/1e6).toFixed(1)}" data-d="1" data-p="$" data-s="M">$0.0M</div>${spark([.8,1.4,1.9,2.6,3.1,3.7,4.1,totalCA/1e6],"var(--green)")}</div><div style="font-size:12px;color:var(--tm)">Cost Avoidance</div><div style="font-size:11px;color:var(--tl)">${Math.round(totalCA/575000)}x ROI on Phase 1</div></div>
-</div>
-<div class="grid g21" style="margin-bottom:16px">
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600;display:flex;justify-content:space-between;align-items:center"><span>LIVE OPERATIONS MAP</span><span style="font-size:11px;color:var(--tl);font-weight:400">Animated routes = active match signals · Purple = cross-agency</span></div>
-<div style="padding:10px 20px 16px;overflow-x:auto"><svg viewBox="0 0 960 620" style="width:100%;min-width:600px;height:auto">
-<path d="${US_PATH}" fill="var(--map-land)" stroke="var(--map-border)" stroke-width="1.5"/>
-${routes}${dots}
-<g font-size="11" fill="var(--tl)"><circle cx="30" cy="600" r="5" fill="#059669"/><text x="42" y="604">Army</text><circle cx="100" cy="600" r="5" fill="#dc2626"/><text x="112" y="604">Marines</text><circle cx="185" cy="600" r="5" fill="#2563eb"/><text x="197" y="604">Navy</text><circle cx="255" cy="600" r="5" fill="#7c3aed"/><text x="267" y="604">Air Force</text></g>
-</svg></div></div>
-<div class="card" style="display:flex;flex-direction:column;min-height:0"><div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:600;display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0"></span>LIVE ACTIVITY<span style="margin-left:auto;font-size:10px;color:var(--tl);font-weight:400" class="mono">DPAS SYNC 04:00 ET</span></div><div id="act-feed" style="flex:1;overflow:auto;max-height:440px"></div></div>
-</div>
-<div class="grid g2" style="margin-bottom:16px">
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600;display:flex;justify-content:space-between"><span>TRANSFER REQUESTS</span><button onclick="switchTab('financial')" style="color:var(--accent);font-size:12px">View all →</button></div><table><thead><tr><th>Installation</th><th>Equipment</th><th>Date</th><th>Urgency</th></tr></thead><tbody>${topDem}</tbody></table></div>
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600;display:flex;justify-content:space-between"><span>TOP AI MATCHES</span><button onclick="switchTab('matching')" style="color:var(--accent);font-size:12px">View all →</button></div><table><thead><tr><th>Equipment</th><th>Route</th><th>Savings</th><th>Score</th></tr></thead><tbody>${topMatches}</tbody></table></div>
-</div>
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600;display:flex;justify-content:space-between"><span>COST AVOIDANCE — FY26 CUMULATIVE</span><span style="font-size:11px;color:var(--tl);font-weight:400">Projected from active match signals</span></div>
-<div style="padding:20px;display:flex;gap:36px;align-items:center;flex-wrap:wrap">
-<div style="min-width:220px;flex:1"><div style="font-size:36px;font-weight:700;color:var(--green)">$${(totalCA/1e6).toFixed(2)}M</div><div style="font-size:12px;color:var(--tm);margin-bottom:14px">Total potential cost avoidance</div>${bars}</div>
-<div style="flex:2;min-width:320px"><svg viewBox="0 0 600 180" style="width:100%;height:auto"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#059669" stop-opacity=".35"/><stop offset="100%" stop-color="#059669" stop-opacity="0"/></linearGradient></defs>
-<path d="${tArea}" fill="url(#cg)"/><polyline points="${tLine}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round"/>
-${tCoords.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="3" fill="var(--green)"/>`).join("")}
-${MOS.map((m,i)=>i%2===0?`<text x="${40+i*47}" y="172" text-anchor="middle" font-size="10" fill="var(--tl)">${m}</text>`:"").join("")}
-<text x="40" y="18" font-size="11" fill="var(--tl)">Cumulative avoidance identified · FY26 (synthetic)</text>
-</svg></div></div></div>`;
-initDashFX();
-}
-
-// ===== EQUIPMENT =====
-function renderEquipment(){
-const cards=equipment.slice(0,24).map((e,i)=>`<div class="card" style="cursor:pointer" onclick="openCondition(${i})">
-<div style="height:140px;background:url(${e.img}) center/cover;position:relative"><div style="position:absolute;top:8px;right:8px">${badge(e.status)}</div></div>
-<div style="padding:14px"><div style="font-weight:600;margin-bottom:4px">${e.type}</div><div style="font-size:12px;color:var(--tm);margin-bottom:6px">${e.instName}, ${e.state} · ${e.branch}</div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--tl)"><span>ID: ${e.id}</span><span>Cond: <span style="color:${e.cond==="Good"?"var(--green)":"var(--amber)"};font-weight:500">${e.cond}</span></span></div>
-${e.status==="Idle"?`<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--border);font-size:11px;color:var(--amber);font-weight:500">Idle ${e.idle} days · ${fmt(e.hours)} engine hours</div>`:""}</div></div>`).join("");
-
-$("content").innerHTML=`
-<h1 style="font-size:22px;font-weight:700;margin-bottom:16px">Equipment Inventory</h1>
-<div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-<div style="flex:1;min-width:250px;position:relative"><span style="position:absolute;left:12px;top:10px;color:var(--tl)">🔍</span><input id="eq-search" placeholder="Search equipment..." oninput="filterEquipment()" style="width:100%;padding:10px 12px 10px 36px;border-radius:8px;border:1px solid var(--border);font-size:13px;background:var(--white)"></div>
-<select id="eq-branch" onchange="filterEquipment()" style="padding:10px 14px;border-radius:8px;border:1px solid var(--border);font-size:13px;background:var(--white)"><option value="All">All Branches</option><option>Army</option><option>Marines</option><option>Navy</option><option>Air Force</option></select>
-<select id="eq-status" onchange="filterEquipment()" style="padding:10px 14px;border-radius:8px;border:1px solid var(--border);font-size:13px;background:var(--white)"><option value="All">All Statuses</option><option>Active</option><option>Idle</option><option>Maintenance</option><option>In-Transit</option><option>Reserved</option></select>
-</div>
-<div id="eq-grid" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${cards}</div>
-<div style="text-align:center;padding:16px;font-size:12px;color:var(--tl)">Showing ${Math.min(equipment.length,24)} of ${equipment.length} records</div>`;
-}
-function filterEquipment(){
-const s=($("eq-search")?.value||"").toLowerCase(),b=$("eq-branch")?.value||"All",st=$("eq-status")?.value||"All";
-const flt=equipment.filter(e=>(b==="All"||e.branch===b)&&(st==="All"||e.status===st)&&(!s||e.type.toLowerCase().includes(s)||e.id.toLowerCase().includes(s)));
-const grid=$("eq-grid");if(!grid)return;
-grid.innerHTML=flt.slice(0,24).map((e,i)=>{const idx=equipment.indexOf(e);return`<div class="card" style="cursor:pointer" onclick="openCondition(${idx})"><div style="height:140px;background:url(${e.img}) center/cover;position:relative"><div style="position:absolute;top:8px;right:8px">${badge(e.status)}</div></div><div style="padding:14px"><div style="font-weight:600;margin-bottom:4px">${e.type}</div><div style="font-size:12px;color:var(--tm);margin-bottom:6px">${e.instName}, ${e.state} · ${e.branch}</div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--tl)"><span>${e.id}</span><span style="color:${e.cond==="Good"?"var(--green)":"var(--amber)"}">${e.cond}</span></div>${e.status==="Idle"?`<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--border);font-size:11px;color:var(--amber);font-weight:500">Idle ${e.idle}d · ${fmt(e.hours)} hrs</div>`:""}</div></div>`}).join("")}
-
-// ===== DATA NORMALIZATION ENGINE =====
-function renderNormalization(){
-const sampleRaw=[
-{src:"DPAS (Fort Cavazos)",raw:"CAT D6T DOZER, SN#4200, STATUS: OP-DEGRADED",fields:5,missing:1,dcs:72,action:"Mapped"},
-{src:"DPAS (Fort Bliss)",raw:"CATERPILLAR 950M LDR, OPERATIONAL",fields:5,missing:0,dcs:94,action:"Indexed"},
-{src:"GCSS-Army (Sill)",raw:"MOTOR GRADER 140M, COND: FMC-HR",fields:4,missing:2,dcs:51,action:"Quarantined"},
-{src:"DPAS (Camp Pendleton)",raw:"KOMATSU EXCAVATOR PC210LC-11, RFI",fields:5,missing:0,dcs:88,action:"Indexed"},
-{src:"DPAS (Tinker AFB)",raw:"EXCAVATOR 320F, STATUS: NMCS",fields:3,missing:3,dcs:34,action:"Quarantined"},
-{src:"DPAS (Fort Campbell)",raw:"VOLVO L120H WHEEL LOADER, OP",fields:5,missing:0,dcs:91,action:"Indexed"},
-];
-const queueItems=[
-{raw:"MOTOR GRADER 140M, COND: FMC-HR",issue:"Unknown condition code 'FMC-HR'",suggestion:"Map to 'Fair' (82% confidence based on 14 prior resolutions)",status:"Awaiting"},
-{raw:"EXCAVATOR 320F, STATUS: NMCS",issue:"Missing NSN, location ambiguous, 3 fields incomplete",suggestion:"No confident mapping — requires manual review",status:"Manual"},
-];
-const rows=sampleRaw.map(r=>{
-const dcsColor=r.dcs>80?"var(--green)":r.dcs>50?"var(--amber)":"var(--red)";
-const actColor=r.action==="Indexed"?"var(--green)":r.action==="Mapped"?"var(--accent)":"var(--red)";
-return`<tr><td class="mono" style="font-size:11px">${r.src}</td><td class="mono" style="font-size:11px">${r.raw}</td><td style="text-align:center">${r.fields}/6</td><td style="text-align:center">${r.missing}</td><td><div style="display:flex;align-items:center;gap:6px">${pb(r.dcs,100,dcsColor)}<span class="mono" style="font-size:11px;font-weight:600;color:${dcsColor}">${r.dcs}%</span></div></td><td>${badge(r.action)}</td></tr>`}).join("");
-
-const qRows=queueItems.map(q=>`<div class="card" style="margin-bottom:10px;border-left:3px solid ${q.status==="Awaiting"?"var(--amber)":"var(--red)"}"><div style="padding:14px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="mono" style="font-size:11px;font-weight:600">${q.raw}</span>${badge(q.status==="Awaiting"?"Heuristic Suggestion":"Manual Review")}</div><div style="font-size:12px;color:var(--red);margin-bottom:4px">Issue: ${q.issue}</div>${q.suggestion?`<div style="font-size:12px;color:var(--tm)">💡 ${q.suggestion}</div>`:""}<div style="margin-top:8px;display:flex;gap:8px">${q.status==="Awaiting"?`<button class="btn btn-primary" style="font-size:11px;padding:6px 14px" onclick="alert('Mapping accepted — record moved to Unified Index')">Accept Suggestion</button><button class="btn btn-outline" style="font-size:11px;padding:6px 14px" onclick="alert('Sent to manual queue')">Reject</button>`:`<button class="btn btn-outline" style="font-size:11px;padding:6px 14px" onclick="alert('Manual review form would open here')">Open Review Form</button>`}</div></div></div>`).join("");
-
-$("content").innerHTML=`
-<h1 style="font-size:22px;font-weight:700;margin-bottom:4px">Data Normalization Engine</h1>
-<p style="font-size:12px;color:var(--tm);margin-bottom:18px">Raw DPAS batch data is ingested, cleaned, confidence-scored, and either indexed or quarantined. The heuristic mapper suggests corrections for ambiguous records.</p>
-
-<div class="grid g3" style="margin-bottom:20px">
-<div class="card" style="padding:18px;text-align:center;border-top:3px solid var(--accent)"><div style="font-size:28px;font-weight:700">${equipment.length}</div><div style="font-size:12px;color:var(--tm)">Records Ingested</div><div style="font-size:11px;color:var(--tl)">Daily DPAS batch CSV</div></div>
-<div class="card" style="padding:18px;text-align:center;border-top:3px solid var(--green)"><div style="font-size:28px;font-weight:700;color:var(--green)">${equipment.length-2}</div><div style="font-size:12px;color:var(--tm)">Successfully Normalized</div><div style="font-size:11px;color:var(--tl)">Indexed to unified taxonomy</div></div>
-<div class="card" style="padding:18px;text-align:center;border-top:3px solid var(--red)"><div style="font-size:28px;font-weight:700;color:var(--red)">2</div><div style="font-size:12px;color:var(--tm)">Quarantined</div><div style="font-size:11px;color:var(--tl)">Awaiting resolution</div></div>
-</div>
-
-<div class="card" style="margin-bottom:20px"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600">NORMALIZATION PIPELINE</div>
-<div style="padding:20px"><div class="grid g5" style="gap:5px;margin-bottom:16px">
-${["📥 Raw Ingest","🔄 Field Mapping","📊 DCS Scoring","✅ Index / ⚠️ Quarantine","💡 Heuristic Mapper"].map((s,i)=>`<div style="padding:12px 8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-align:center;font-size:11px;font-weight:${i===3?600:400}">${s}${i<4?'<div style="color:var(--accent);margin-top:4px">→</div>':''}</div>`).join("")}
-</div>
-<div class="mono" style="font-size:11px;color:var(--tm);padding:12px;background:var(--surface);border-radius:6px">DCS = (field_completeness × 0.4) + (source_fidelity × 0.3) + (semantic_resolution × 0.3) → Records below 50% DCS are quarantined</div>
-</div></div>
-
-<div class="card" style="margin-bottom:20px"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600">SAMPLE INGESTION LOG</div>
-<table><thead><tr><th>Source</th><th>Raw Record</th><th>Fields</th><th>Missing</th><th>DCS Score</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>
-
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600;display:flex;justify-content:space-between"><span>ANOMALY QUARANTINE QUEUE</span><span style="font-size:11px;color:var(--red);font-weight:600">2 records pending</span></div>
-<div style="padding:16px">${qRows}
-<div style="margin-top:12px;padding:12px;background:var(--surface);border-radius:6px;font-size:11px;color:var(--tm)">💡 <b>Heuristic Mapper:</b> Scans historical admin resolutions to suggest mappings for ambiguous records. Learns from each approval to reduce future quarantine events. Currently trained on <b>847 prior resolutions</b> with <b>89% suggestion acceptance rate</b>.</div>
-</div></div>`;
-}
-
-// ===== PROCUREMENT ALERTS =====
-function renderAlerts(){
-const alerts=[
-{id:"PA-001",type:"CAT D6 Bulldozer",inst:"Fort Bliss",rq:"W91247-26-R-0042",cost:285000,match:"Fort Cavazos",matchId:"EQ-001",savings:278200,status:"Intercepted",conf:92},
-{id:"PA-002",type:"CAT 320 Excavator",inst:"Fort Sill",rq:"W91247-26-R-0058",cost:342000,match:"Fort Cavazos",matchId:"EQ-002",savings:333800,status:"Intercepted",conf:87},
-{id:"PA-003",type:"CAT 140M Grader",inst:"NB Norfolk",rq:"N00189-26-R-0033",cost:410000,match:"Fort Sill",matchId:"EQ-003",savings:396600,status:"Under Review",conf:74},
-{id:"PA-004",type:"CAT 950 Wheel Loader",inst:"Camp Lejeune",rq:"W91247-26-R-0061",cost:265000,match:"Fort Campbell",matchId:"EQ-007",savings:257400,status:"Intercepted",conf:85},
-{id:"PA-005",type:"Bobcat T770 Skid Steer",inst:"Fort Johnson",rq:"W91247-26-R-0071",cost:78000,match:"Ellsworth AFB",matchId:"EQ-010",savings:70800,status:"Expired",conf:61},
-];
-const totalSaved=alerts.filter(a=>a.status==="Intercepted").reduce((s,a)=>s+a.savings,0);
-
-$("content").innerHTML=`
-<h1 style="font-size:22px;font-weight:700;margin-bottom:4px">Procurement Avoidance Alerts</h1>
-<p style="font-size:12px;color:var(--tm);margin-bottom:18px">The system monitors active requisitions and intercepts purchase orders when a matching idle asset is available nearby.</p>
-
-<div class="grid g4" style="margin-bottom:20px">
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700">${alerts.length}</div><div style="font-size:12px;color:var(--tm)">Alerts Generated</div></div>
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--green)">${alerts.filter(a=>a.status==="Intercepted").length}</div><div style="font-size:12px;color:var(--tm)">Procurements Intercepted</div></div>
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--green)">$${(totalSaved/1e6).toFixed(2)}M</div><div style="font-size:12px;color:var(--tm)">Procurement Avoided</div></div>
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--amber)">1</div><div style="font-size:12px;color:var(--tm)">Under Review</div></div>
-</div>
-
-<div class="card" style="margin-bottom:20px"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600">HOW INTERCEPTION WORKS</div>
-<div style="padding:20px"><div class="grid g4" style="gap:5px">
-${["📋 New Requisition Detected","🔍 Algorithm Scans Idle Assets","🎯 Match Found — Alert Generated","🚫 Requisition Flagged for Review"].map(s=>`<div style="padding:12px 8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-align:center;font-size:11px">${s}</div>`).join("")}
-</div>
-<div style="margin-top:12px;font-size:11px;color:var(--tm);padding:12px;background:var(--surface);border-radius:6px">When a new procurement requisition enters the system, the algorithm immediately scans all idle equipment across agencies. If a viable match exists within the configured distance and condition thresholds, the requisition is flagged and a Procurement Avoidance Alert is generated for the contracting officer's review.</div>
-</div></div>
-
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600">ACTIVE ALERTS</div>
-<table><thead><tr><th>Alert</th><th>Requisition Equipment</th><th>Requesting Installation</th><th>Requisition #</th><th>New Cost</th><th>Match Available At</th><th>Savings</th><th>Confidence</th><th>Status</th></tr></thead>
-<tbody>${alerts.map(a=>{const stColor=a.status==="Intercepted"?"#059669":a.status==="Under Review"?"#f59e0b":"#94a3b8";return`<tr>
-<td class="mono" style="font-size:11px">${a.id}</td>
-<td style="font-weight:500">${a.type}</td>
-<td>${a.inst}</td>
-<td class="mono" style="font-size:11px">${a.rq}</td>
-<td>$${fmt(a.cost)}</td>
-<td style="color:var(--accent);font-weight:500">${a.match}</td>
-<td style="font-weight:600;color:var(--green)">$${fmt(a.savings)}</td>
-<td><span style="font-weight:600;color:${a.conf>80?"var(--green)":"var(--amber)"}">${a.conf}%</span></td>
-<td><span class="badge" style="background:${stColor}15;color:${stColor};border:1px solid ${stColor}30">${a.status}</span></td>
-</tr>`}).join("")}</tbody></table></div>`;
-}
-
-// ===== DAMAGE ADJUDICATION =====
-function renderAdjudication(){
-const cases=[
-{id:"DA-001",eq:"CAT D6 Bulldozer",from:"Fort Bliss",to:"Fort Cavazos",preHash:"sha256:a3f8001c7e2...",postHash:"sha256:b7d9002e8f3...",discrepancy:"Hydraulic line damage detected",severity:"Minor",estCost:4200,status:"Settled",resolution:"Borrower liable — $4,200 deducted from settlement"},
-{id:"DA-002",eq:"CAT 320 Excavator",from:"Camp Lejeune",to:"Fort Sill",preHash:"sha256:c4e2003d9a1...",postHash:"sha256:c4e2003d9a1...",discrepancy:"None — hashes match",severity:"None",estCost:0,status:"Cleared",resolution:"No discrepancy — full settlement processed"},
-{id:"DA-003",eq:"CAT 950 Wheel Loader",from:"Fort Campbell",to:"Camp Pendleton",preHash:"sha256:d6f3004b7c2...",postHash:"sha256:e8a4005c6d1...",discrepancy:"Track wear exceeding normal use, missing safety cone",severity:"Moderate",estCost:8750,status:"In Dispute",resolution:"Awaiting adjudication — both PBOs notified"},
-];
-
-$("content").innerHTML=`
-<h1 style="font-size:22px;font-weight:700;margin-bottom:4px">Damage Adjudication</h1>
-<p style="font-size:12px;color:var(--tm);margin-bottom:18px">Automated pre/post condition comparison using SHA-256 hashed evidence. Discrepancies route to property officers for adjudication.</p>
-
-<div class="grid g4" style="margin-bottom:20px">
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700">${cases.length}</div><div style="font-size:12px;color:var(--tm)">Total Cases</div></div>
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--green)">1</div><div style="font-size:12px;color:var(--tm)">Cleared</div></div>
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--amber)">1</div><div style="font-size:12px;color:var(--tm)">Settled</div></div>
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--red)">1</div><div style="font-size:12px;color:var(--tm)">In Dispute</div></div>
-</div>
-
-<div class="card" style="margin-bottom:20px"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600">ADJUDICATION WORKFLOW</div>
-<div style="padding:20px"><div class="grid g5" style="gap:5px;margin-bottom:14px">
-${["📸 Return Condition Captured","🔐 SHA-256 Hash Comparison","⚖️ Discrepancy Detection","📨 Liability Routing","💰 Financial Settlement"].map(s=>`<div style="padding:12px 8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-align:center;font-size:11px">${s}</div>`).join("")}
-</div>
-<div class="mono" style="font-size:11px;color:var(--tm);padding:12px;background:var(--surface);border-radius:6px">Pre-transfer hash ≠ Post-return hash → Discrepancy detected → Routed to both PBOs → Adjudication window opens → Financial settlement via DFAS → OCS score updated</div>
-</div></div>
-
-${cases.map(c=>{
-const sevColor=c.severity==="None"?"#059669":c.severity==="Minor"?"#f59e0b":"#ef4444";
-const stColor=c.status==="Cleared"?"#059669":c.status==="Settled"?"#f59e0b":"#ef4444";
-return`<div class="card" style="margin-bottom:14px;border-left:3px solid ${stColor}">
-<div style="padding:16px">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-<div><span class="mono" style="font-size:11px;color:var(--tl)">${c.id}</span> <span style="font-weight:600;margin-left:8px">${c.eq}</span></div>
-<span class="badge" style="background:${stColor}15;color:${stColor};border:1px solid ${stColor}30">${c.status}</span>
-</div>
-<div class="grid g2" style="margin-bottom:12px">
-<div style="font-size:12px"><span style="color:var(--tl)">Transfer route:</span> ${c.from} → ${c.to}</div>
-<div style="font-size:12px"><span style="color:var(--tl)">Severity:</span> <span style="color:${sevColor};font-weight:600">${c.severity}</span></div>
-</div>
-<div class="grid g2" style="margin-bottom:12px">
-<div style="padding:10px;background:var(--surface);border-radius:6px;border:1px solid var(--border)">
-<div style="font-size:10px;color:var(--tl);margin-bottom:4px">PRE-TRANSFER HASH</div>
-<div class="mono" style="font-size:10px;color:var(--green)">${c.preHash}</div>
-</div>
-<div style="padding:10px;background:var(--surface);border-radius:6px;border:1px solid var(--border)">
-<div style="font-size:10px;color:var(--tl);margin-bottom:4px">POST-RETURN HASH</div>
-<div class="mono" style="font-size:10px;color:${c.preHash===c.postHash?"var(--green)":"var(--red)"}">${c.postHash}</div>
-</div>
-</div>
-<div style="font-size:12px;margin-bottom:6px"><span style="color:var(--tl)">Discrepancy:</span> ${c.discrepancy}</div>
-${c.estCost>0?`<div style="font-size:12px;margin-bottom:6px"><span style="color:var(--tl)">Estimated cost:</span> <span style="font-weight:600;color:var(--red)">$${fmt(c.estCost)}</span></div>`:""}
-<div style="font-size:12px;padding:10px;background:${stColor}08;border-radius:6px;border:1px solid ${stColor}22"><span style="font-weight:600">Resolution:</span> ${c.resolution}</div>
-</div></div>`}).join("")}
-
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600;color:var(--purple)">FEEDBACK → OCS IMPACT</div>
-<div style="padding:16px;font-size:12px;color:var(--tm)">
-<p style="margin-bottom:8px">Adjudication results directly feed into the Organizational Condition Score (OCS) for both parties:</p>
-<div class="grid g2" style="gap:10px">
-<div style="padding:12px;background:var(--green-bg);border-radius:6px;border:1px solid #05966922"><b>Fort Cavazos</b> — DA-001 settled (minor). OCS adjusted: 0.95 → <b style="color:var(--amber)">0.91</b>. Future match priority reduced slightly.</div>
-<div style="padding:12px;background:var(--red-bg);border-radius:6px;border:1px solid #dc262622"><b>Camp Pendleton</b> — DA-003 in dispute (moderate). If settled against borrower, OCS will drop: 0.95 → <b style="color:var(--red)">0.82</b>. Significant deprioritization in future matching.</div>
-</div></div></div>
-
-<div class="card" style="margin-top:20px;border:2px solid var(--accent)"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px;color:var(--accent)">📋 DETAILED WALKTHROUGH — DA-001: Hydraulic Line Damage</div>
-<div style="padding:20px">
-
-<div style="font-size:13px;font-weight:700;margin-bottom:14px">The Story</div>
-<div style="font-size:12px;color:var(--tm);margin-bottom:18px;line-height:1.8">Fort Bliss borrowed a CAT D6 Bulldozer from Fort Cavazos for a 90-day construction project. The matching engine identified the idle asset, the MIPR was approved, and the bulldozer was transported 550 miles. When it came back 87 days later, the system detected damage. Here's exactly what happened at each step — and who did what.</div>
-
-<div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:10px">STEP 1 — Pre-Transfer Condition Capture (Day 0, Fort Cavazos)</div>
-<div style="font-size:12px;color:var(--tl);margin-bottom:6px">Performed by: SPC Rodriguez, Hand Receipt Holder, Fort Cavazos</div>
-<div class="grid g3" style="gap:10px;margin-bottom:6px">
-<div style="padding:12px;background:var(--green-bg);border:1px solid #05966922;border-radius:8px">
-<div style="font-size:11px;font-weight:700;margin-bottom:6px">📸 Photos Taken</div>
-<div style="font-size:11px;color:var(--tm);line-height:1.8">Front exterior: ✓ No damage<br>Rear exterior: ✓ No damage<br>Left side: ✓ No damage<br>Right side: ✓ No damage<br>Engine compartment: ✓ Clean<br>Hydraulic lines: ✓ Intact</div>
-</div>
-<div style="padding:12px;background:var(--green-bg);border:1px solid #05966922;border-radius:8px">
-<div style="font-size:11px;font-weight:700;margin-bottom:6px">🔧 IoT Diagnostics (auto-pulled)</div>
-<div style="font-size:11px;color:var(--tm);line-height:1.8">Engine hours: 3,847<br>Hydraulic pressure: 3,200 PSI ✓<br>DTC codes: None active<br>Battery: 12.6V ✓<br>Coolant temp: 192°F ✓<br>Transmission: Normal</div>
-</div>
-<div style="padding:12px;background:var(--green-bg);border:1px solid #05966922;border-radius:8px">
-<div style="font-size:11px;font-weight:700;margin-bottom:6px">📋 Digital Checklist</div>
-<div style="font-size:11px;color:var(--tm);line-height:1.8">Tracks: ✓ Good (70% life)<br>Hydraulic system: ✓ Operational<br>Safety equipment: ✓ All present<br>Fluid levels: ✓ Full<br>Fire extinguisher: ✓ Charged<br>Operator manual: ✓ Present</div>
-</div>
-</div>
-<div class="mono" style="font-size:10px;padding:8px 12px;background:var(--green-bg);border:1px solid #05966922;border-radius:6px;color:var(--green);margin-bottom:20px">PRE-TRANSFER HASH: sha256:a3f8001c7e2b1d09f4a6e8c3b5d7f1a2e4c6d8b0a9f7e5c3d1b4a8e2f6c0d3b<br>Timestamp: 2026-01-15T09:23:41Z | GPS: 31.134°N, 97.782°W | Signed by: SPC Rodriguez, Fort Cavazos</div>
-
-<div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:10px">STEP 2 — Equipment Received at Fort Bliss (Day 3)</div>
-<div style="font-size:12px;color:var(--tl);margin-bottom:6px">Performed by: SGT Williams, Hand Receipt Holder, Fort Bliss</div>
-<div style="font-size:12px;color:var(--tm);padding:12px;background:var(--surface);border-radius:8px;border:1px solid var(--border);margin-bottom:20px;line-height:1.8">SGT Williams performs receiving inspection. Takes 6 photos, runs IoT diagnostic pull, completes digital checklist. All readings match the pre-transfer baseline from Fort Cavazos. System confirms: <span style="color:var(--green);font-weight:600">CONDITION MATCHES BASELINE — NO DISCREPANCY ON RECEIPT</span>. SGT Williams signs the digital hand receipt. Custody formally transfers to Fort Bliss.</div>
-
-<div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:10px">STEP 3 — Equipment Used for 87 Days (Days 3–90)</div>
-<div style="font-size:12px;color:var(--tm);padding:12px;background:var(--surface);border-radius:8px;border:1px solid var(--border);margin-bottom:20px;line-height:1.8">Fort Bliss uses the bulldozer for road grading and site preparation on a construction project. During week 11, an operator strikes a buried concrete slab. The impact ruptures a hydraulic return line. The operator continues working for 2 hours before noticing hydraulic fluid on the ground. By then the line is damaged and fluid has contaminated the undercarriage.</div>
-
-<div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:10px">STEP 4 — Return Condition Capture (Day 90, Fort Bliss → Fort Cavazos)</div>
-<div style="font-size:12px;color:var(--tl);margin-bottom:6px">Performed by: SGT Williams, Hand Receipt Holder, Fort Bliss (before shipping back)</div>
-<div class="grid g3" style="gap:10px;margin-bottom:6px">
-<div style="padding:12px;background:var(--red-bg);border:1px solid #dc262622;border-radius:8px">
-<div style="font-size:11px;font-weight:700;margin-bottom:6px">📸 Photos Taken</div>
-<div style="font-size:11px;color:var(--tm);line-height:1.8">Front exterior: ✓ OK<br>Rear exterior: ✓ OK<br>Left side: ✓ OK<br>Right side: ✓ OK<br>Engine compartment: ✓ OK<br>Hydraulic lines: <span style="color:var(--red);font-weight:600">⚠ DAMAGE — rupture visible on return line, fluid staining</span></div>
-</div>
-<div style="padding:12px;background:var(--red-bg);border:1px solid #dc262622;border-radius:8px">
-<div style="font-size:11px;font-weight:700;margin-bottom:6px">🔧 IoT Diagnostics (auto-pulled)</div>
-<div style="font-size:11px;color:var(--tm);line-height:1.8">Engine hours: 4,291 (+444 hrs)<br>Hydraulic pressure: <span style="color:var(--red);font-weight:600">⚠ 2,100 PSI (was 3,200)</span><br>DTC codes: <span style="color:var(--red);font-weight:600">⚠ P0471 — low hydraulic pressure</span><br>Battery: 12.4V ✓<br>Coolant temp: 195°F ✓<br>Transmission: Normal</div>
-</div>
-<div style="padding:12px;background:var(--red-bg);border:1px solid #dc262622;border-radius:8px">
-<div style="font-size:11px;font-weight:700;margin-bottom:6px">📋 Digital Checklist</div>
-<div style="font-size:11px;color:var(--tm);line-height:1.8">Tracks: ✓ Fair (58% life)<br>Hydraulic system: <span style="color:var(--red);font-weight:600">⚠ DEGRADED</span><br>Safety equipment: ✓ All present<br>Fluid levels: <span style="color:var(--red);font-weight:600">⚠ Hydraulic low</span><br>Fire extinguisher: ✓ Charged<br>Operator manual: ✓ Present</div>
-</div>
-</div>
-<div class="mono" style="font-size:10px;padding:8px 12px;background:var(--red-bg);border:1px solid #dc262622;border-radius:6px;color:var(--red);margin-bottom:20px">POST-RETURN HASH: sha256:b7d9002e8f3c4a5b6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c<br>Timestamp: 2026-04-12T14:07:22Z | GPS: 31.812°N, 106.421°W | Signed by: SGT Williams, Fort Bliss<br><br><b style="color:var(--red)">⚠ HASH MISMATCH DETECTED — PRE ≠ POST — DISCREPANCY FLAGGED AUTOMATICALLY</b></div>
-
-<div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:10px">STEP 5 — Automatic Discrepancy Detection</div>
-<div style="padding:14px;background:var(--red-bg);border:1px solid #dc262622;border-radius:8px;margin-bottom:20px">
-<div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px">SYSTEM ALERT — 3 Discrepancies Identified</div>
-<div class="grid g3" style="gap:8px">
-<div style="padding:10px;background:var(--white);border-radius:6px;border:1px solid var(--border)">
-<div style="font-size:10px;font-weight:700;color:var(--red)">DISCREPANCY 1 — Photo Evidence</div>
-<div style="font-size:11px;color:var(--tm);margin-top:4px">Hydraulic return line photo shows visible rupture and fluid staining not present in pre-transfer photos</div>
-</div>
-<div style="padding:10px;background:var(--white);border-radius:6px;border:1px solid var(--border)">
-<div style="font-size:10px;font-weight:700;color:var(--red)">DISCREPANCY 2 — IoT Diagnostics</div>
-<div style="font-size:11px;color:var(--tm);margin-top:4px">Hydraulic pressure dropped from 3,200 PSI → 2,100 PSI. Active DTC code P0471 (not present at pre-transfer)</div>
-</div>
-<div style="padding:10px;background:var(--white);border-radius:6px;border:1px solid var(--border)">
-<div style="font-size:10px;font-weight:700;color:var(--red)">DISCREPANCY 3 — Checklist Delta</div>
-<div style="font-size:11px;color:var(--tm);margin-top:4px">Hydraulic system changed from "Operational" to "Degraded." Fluid levels changed from "Full" to "Hydraulic Low"</div>
-</div>
-</div>
-<div class="mono" style="font-size:10px;margin-top:10px;color:var(--tm)">Estimated repair: Hydraulic return line replacement + fluid flush + labor = <b style="color:var(--red)">$4,200</b></div>
-</div>
-
-<div style="font-size:13px;font-weight:700;color:var(--purple);margin-bottom:10px">STEP 6 — Liability Routing & Adjudication</div>
-<div style="font-size:12px;color:var(--tl);margin-bottom:6px">System automatically notifies both Property Book Officers</div>
-<div style="padding:14px;background:var(--purple-lt);border:1px solid #7c3aed22;border-radius:8px;margin-bottom:6px">
-<div class="grid g2" style="gap:10px">
-<div style="padding:10px;background:var(--white);border-radius:6px">
-<div style="font-size:10px;font-weight:700;color:var(--purple);margin-bottom:4px">SOURCE PBO — Fort Cavazos</div>
-<div style="font-size:11px;color:var(--tm);line-height:1.8">CW3 Martinez, Property Book Officer<br>Notified: 2026-04-12T14:08:01Z (automatic)<br>Received: Full evidence package with pre/post comparison<br>Action: Reviewed photos, confirmed damage was not present at departure<br>Decision: <b>Concurs with discrepancy finding</b></div>
-</div>
-<div style="padding:10px;background:var(--white);border-radius:6px">
-<div style="font-size:10px;font-weight:700;color:var(--purple);margin-bottom:4px">BORROWER PBO — Fort Bliss</div>
-<div style="font-size:11px;color:var(--tm);line-height:1.8">CW2 Thompson, Property Book Officer<br>Notified: 2026-04-12T14:08:01Z (automatic)<br>Received: Full evidence package with pre/post comparison<br>Action: Reviewed, acknowledged hydraulic damage occurred during use<br>Decision: <b>Accepts liability — $4,200</b></div>
-</div>
-</div>
-</div>
-<div style="font-size:11px;color:var(--tm);padding:8px 12px;background:var(--surface);border-radius:6px;margin-bottom:20px">Adjudication window: 5 business days. Both PBOs agreed within 2 days. No escalation needed. If they had disagreed, the system escalates to the next level in each chain of command with the same evidence package.</div>
-
-<div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:10px">STEP 7 — Financial Settlement & OCS Update</div>
-<div style="padding:14px;background:var(--green-bg);border:1px solid #05966922;border-radius:8px;margin-bottom:6px">
-<div class="grid g2" style="gap:10px;font-size:12px;margin-bottom:10px">
-<div><span style="color:var(--tl)">Original MIPR amount:</span> <b>$3,510</b> (transport only)</div>
-<div><span style="color:var(--tl)">Damage liability added:</span> <b style="color:var(--red)">$4,200</b></div>
-<div><span style="color:var(--tl)">Revised settlement:</span> <b>$7,710</b> (transport + repair)</div>
-<div><span style="color:var(--tl)">Settlement channel:</span> <b>DFAS via existing MIPR</b></div>
-</div>
-<div style="font-size:12px;color:var(--tm);margin-bottom:10px">Fort Bliss's budget absorbs the $4,200 repair cost through the same MIPR financial instrument that funded the transport. No new paperwork, no separate funding authorization.</div>
-<div class="mono" style="font-size:10px;padding:8px;background:var(--white);border-radius:4px;border:1px solid var(--border)">✓ Settlement processed via DFAS: $7,710.00<br>✓ Fort Cavazos credited: $4,200.00 (repair funds)<br>✓ Equipment sent to maintenance shop for hydraulic line replacement<br>✓ Audit trail: Complete — all evidence, decisions, and settlement cryptographically linked</div>
-</div>
-
-<div style="padding:14px;background:var(--amber-lt);border:1px solid #d9770633;border-radius:8px;margin-bottom:6px">
-<div style="font-size:12px;font-weight:700;color:var(--amber-dk);margin-bottom:6px">OCS SCORE UPDATE — Fort Bliss</div>
-<div class="grid g3" style="gap:10px;font-size:12px">
-<div><span style="color:var(--tl)">Previous OCS:</span> <b>0.950</b></div>
-<div><span style="color:var(--tl)">New OCS:</span> <b style="color:var(--amber)">0.912</b></div>
-<div><span style="color:var(--tl)">Impact:</span> <b>Slight deprioritization</b></div>
-</div>
-<div class="mono" style="font-size:10px;margin-top:8px;padding:8px;background:var(--white);border-radius:4px;border:1px solid var(--border)">OCS = 1.0 − (0.9 × discrepancy_rate) = 1.0 − (0.9 × 1/12) = 1.0 − 0.075 = 0.925<br>Adjusted for severity (minor): 0.925 × 0.986 = <b>0.912</b><br><br>Effect: Fort Bliss will rank slightly lower in future match signals.<br>If Fort Bliss returns next 3 transfers with no damage, OCS will recover to 0.94+ within 6 months.</div>
-</div>
-
-<div style="margin-top:14px;padding:14px;background:var(--surface);border-radius:8px;border:1px solid var(--border)">
-<div style="font-size:12px;font-weight:700;margin-bottom:6px">KEY TAKEAWAYS FOR THIS SCENARIO</div>
-<div style="font-size:12px;color:var(--tm);line-height:2">
-• <b>Who took the photos?</b> The hand receipt holder at each installation — the person already responsible for the equipment under AR 735-5<br>
-• <b>How long did it take?</b> 10-15 minutes per capture. Less time than the paper inspection they already do<br>
-• <b>Who decided liability?</b> The two PBOs reviewed the evidence and agreed. The system presented evidence — humans decided<br>
-• <b>How was damage paid for?</b> Added to the existing MIPR settlement — no new paperwork needed<br>
-• <b>What happens next time?</b> Fort Bliss's OCS dropped to 0.912. They'll rank slightly lower for future matches. If they take better care of equipment going forward, the score recovers automatically<br>
-• <b>Total time from detection to settlement:</b> 2 days (vs. weeks or months under current manual processes)<br>
-• <b>Cost avoidance still realized?</b> Yes — even with $4,200 in damage, Fort Bliss avoided $277,290 in procurement costs ($285,000 replacement − $7,710 total settlement)
-</div></div>
-
-</div></div>`;}
-
-function renderMatching(){
-$("content").innerHTML=`
-<h1 style="font-size:22px;font-weight:700;margin-bottom:4px">Matching Engine</h1>
-<p class="mono" style="font-size:12px;color:var(--tl);margin-bottom:4px">Composite = (FES×0.25) + (GPS×0.20) + (TAS×0.25) + (FVS×0.15) + (OCS×0.15) × DQM</p>
-<p style="font-size:12px;color:var(--tl);margin-bottom:16px">${idleCount} idle assets analyzed against ${DEMANDS.length} open requests. Click any match to expand factor scores.</p>
-<div id="match-list">${matches.map((m,i)=>matchCard(m,i)).join("")}</div>`;
-}
-function matchCard(m,i){
-return`<div class="card" style="margin-bottom:12px;cursor:pointer" onclick="toggleMatch(${i})">
-<div style="display:flex;align-items:stretch">
-<div style="width:160px;min-height:120px;background:url(${m.img}) center/cover;flex-shrink:0"></div>
-<div style="flex:1;padding:16px">
-<div style="display:flex;justify-content:space-between;margin-bottom:8px">
-<div><div style="font-weight:600;font-size:15px">${m.type}</div><div style="font-size:12px;color:var(--tm);margin-top:2px">${m.src.name} (${m.src.branch}) → ${m.dst.name} (${m.dst.branch}) ${m.xs?badge("Cross-Agency"):""}</div></div>
-<div style="text-align:right"><div style="font-size:22px;font-weight:700;color:var(--green)">$${(m.av/1000).toFixed(0)}K</div><div style="font-size:10px;color:var(--tl)">cost avoidance</div></div>
-</div>
-<div style="display:flex;gap:20px;font-size:12px;color:var(--tm);margin-bottom:10px;flex-wrap:wrap"><span>Dist: <b>${m.dist} mi</b></span><span>Transport: <b style="color:var(--red)">$${fmt(m.tc)}</b></span><span>Replace: <b>$${fmt(m.eq.cost)}</b></span><span>Idle: <b>${m.eq.idle}d</b></span></div>
-<div style="display:flex;align-items:center;gap:12px">
-<div style="display:flex;align-items:center;gap:6px">${pb(m.cp*100,100,m.cp>.8?"var(--green)":"var(--amber)")}<span style="font-size:12px;font-weight:600;color:${m.cp>.8?"var(--green)":"var(--amber)"}">${(m.cp*100).toFixed(0)}%</span></div>
-${badge(m.dem.ug)}
-<button onclick="event.stopPropagation();openMipr(${i})" class="btn btn-primary" style="margin-left:auto;font-size:12px;padding:8px 20px">Transfer Workflow →</button>
-</div>
-<div id="factors-${i}" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
-<div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:8px">FACTOR SCORE DECOMPOSITION</div>
-${factorRow("Equipment Similarity (FES)",m.fes,".25","Taxonomy match")}
-${factorRow("Geographic Proximity (GPS)",m.gps,".20","Haversine formula")}
-${factorRow("Temporal Availability (TAS)",m.tas,".25","idle_days / 90")}
-${factorRow("Financial Value (FVS)",m.fvs,".15","Replacement cost")}
-${factorRow("Org Condition Score (OCS)",m.ocs,".15","Feedback loop")}
-<div style="margin-top:4px;padding-top:4px;border-top:2px solid var(--border)">
-${factorRow("Data Quality Modifier (DQM)",0.94,"mult","DCS-based")}
-</div>
-<div class="mono" style="margin-top:6px;font-size:10px;color:var(--tm);padding:8px;background:var(--surface);border-radius:4px">Final Score = ${m.cp.toFixed(3)} × 0.94 (DQM) = <b>${(m.cp*0.94).toFixed(3)}</b> | DQM penalizes matches when source data has low confidence scores</div>
-<div style="margin-top:8px;font-size:11px;color:var(--tl)">Requisition: ${m.dem.rq} · NSN: ${m.eq.nsn}</div>
-</div></div></div></div>`}
-
-function factorRow(label,val,weight,formula){const c=val>.7?"var(--green)":val>.4?"var(--amber)":"var(--red)";return`<div style="display:grid;grid-template-columns:190px 50px 1fr 40px 100px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border-lt)"><span style="font-size:11px;color:var(--tm)">${label}</span><span class="mono" style="font-size:11px;font-weight:700">${val.toFixed(3)}</span>${pb(val*100,100,c)}<span style="font-size:10px;color:var(--tl)">×${weight}</span><span style="font-size:10px;color:var(--tl);font-style:italic">${formula}</span></div>`}
-
-function toggleMatch(i){const el=$("factors-"+i);if(el)el.classList.toggle("hidden")}
-
-// ===== FINANCIAL WORKFLOW =====
-function renderFinancial(){
-const icons=["🎯","📄","⚖️","📨","🔐","🚛","✅"];
-const labels=["Match Signal","Form Gen","Appropriation","Routing","⏸ OFFICER","Execution","Settlement"];
-const stepVis=labels.map((s,i)=>`<div style="font-size:10px;padding:12px 6px;background:${i===4?"var(--amber-lt)":"var(--surface)"};border:1px solid ${i===4?"#d9770633":"var(--border)"};border-radius:8px;text-align:center;font-weight:${i===4?700:500};color:${i===4?"var(--amber-dk)":"var(--tm)"}">${icons[i]}<br>${s}<div style="font-size:8px;margin-top:4px;font-weight:700;color:${i===4?"var(--amber)":"var(--tl)"}">${i===4?"HUMAN":"AUTO"}</div></div>`).join("");
-const rows=DEMANDS.map(d=>{const bm=matches.find(m=>m.demId===d.id);const inst=INST.find(i=>i.id===d.instId);return`<tr><td style="font-weight:500">${d.type}</td><td>${inst?.name}</td><td>${badge(inst?.branch)}</td><td style="color:var(--tl)">${d.date}</td><td>${badge(d.ug)}</td><td>${bm?`<button onclick="openMipr(${matches.indexOf(bm)})" class="btn btn-outline" style="font-size:11px;padding:5px 14px">Transfer Workflow →</button>`:""}</td></tr>`}).join("");
-
-$("content").innerHTML=`
-<h1 style="font-size:22px;font-weight:700;margin-bottom:4px">Financial Workflow</h1>
-<p style="font-size:12px;color:var(--tm);margin-bottom:18px">Seven-step reimbursable transfer state machine — template-driven (DoD MIPR / DD-448, or a civilian interagency agreement). Step 5 halts for the authorized official. Click any request to walk through.</p>
-<div class="grid" style="grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:24px">${stepVis}</div>
-<div class="card"><table><thead><tr><th>Equipment</th><th>Installation</th><th>Branch</th><th>Requested</th><th>Urgency</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
-// ===== CONDITION TRACKING =====
-function renderCondition(){
-const cards3=[{t:"📸 Visual Documentation",c:"var(--accent)",items:["Multi-angle exterior photos","Interior compartment photos","Damage-area close-ups","Each photo SHA-256 hashed","GPS + timestamp embedded","Stored in immutable audit log"]},{t:"🔧 IoT Diagnostics",c:"var(--green)",items:["Engine diagnostic codes (DTC)","Fluid pressure readings","Hours of operation counter","Battery voltage snapshot","Hydraulic system status","All telemetry SHA-256 hashed"]},{t:"📋 Digital Checklist",c:"var(--purple)",items:["Tracks/tires condition","Hydraulic system check","Safety equipment inventory","Fluid levels verification","Operator digital signature","Checklist hash recorded"]}];
-const modCards=cards3.map(m=>`<div class="card" style="border-top:3px solid ${m.c}"><div style="padding:16px"><div style="font-size:13px;font-weight:700;margin-bottom:10px">${m.t}</div>${m.items.map(x=>`<div style="font-size:12px;color:var(--tm);line-height:2">${x}</div>`).join("")}</div></div>`).join("");
-const eqCards=equipment.filter(e=>e.status==="Idle").slice(0,8).map((e,i)=>{const idx=equipment.indexOf(e);return`<div class="card" style="cursor:pointer" onclick="openCondition(${idx})"><div style="height:100px;background:url(${e.img}) center/cover"></div><div style="padding:10px"><div style="font-size:12px;font-weight:600">${e.type}</div><div style="font-size:11px;color:var(--tl)">${e.instName}</div><div style="margin-top:4px">${badge(e.cond)}</div></div></div>`}).join("");
-
-$("content").innerHTML=`
-<h1 style="font-size:22px;font-weight:700;margin-bottom:4px">Condition Tracking & Feedback Engine</h1>
-<p style="font-size:12px;color:var(--tm);margin-bottom:16px">Three-modality capture · SHA-256 hashing · Closed-loop feedback into OCS</p>
-<div class="grid g3" style="margin-bottom:24px">${modCards}</div>
-<div class="card" style="margin-bottom:24px"><div style="padding:20px">
-<div style="font-size:13px;font-weight:700;color:var(--purple);margin-bottom:14px">Closed-Loop Feedback → Matching Engine</div>
-<div class="grid g5" style="gap:5px;margin-bottom:14px">${["🚛 Transfer","🔍 Inspect","⚖️ Compare","📊 Score","↻ OCS Update"].map(s=>`<div style="font-size:11px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-align:center">${s}</div>`).join("")}</div>
-<div class="mono" style="font-size:11px;color:var(--tm);padding:12px;background:var(--surface);border-radius:6px">OCS = 1.0 − (weighted_decay × discrepancy_rate) → Poor stewards deprioritized in future matching</div>
-</div></div>
-<div style="font-size:13px;font-weight:700;margin-bottom:10px">Click equipment to inspect condition</div>
-<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${eqCards}</div>`;
-}
-
-// ===== TRANSPORTATION =====
-function renderTransport(){
-const shipments=[{id:"SH-2026-1847",eq:"CAT D6 Bulldozer",from:"Fort Cavazos",to:"Fort Bliss",st:"In-Transit",pct:65,eta:"2h 15m"},{id:"SH-2026-1848",eq:"CAT 320 Excavator",from:"Fort Sill",to:"Camp Lejeune",st:"In-Transit",pct:30,eta:"18h"},{id:"SH-2026-1849",eq:"CASE 580 Backhoe",from:"Camp Pendleton",to:"NB Norfolk",st:"Reserved",pct:0,eta:"Mar 20"},{id:"SH-2026-1850",eq:"Bobcat T770",from:"Fort Johnson",to:"Fort Bliss",st:"Active",pct:100,eta:"Complete"}];
-const rows=shipments.map(s=>`<tr><td class="mono" style="font-size:11px">${s.id}</td><td style="font-weight:500">${s.eq}</td><td>${s.from}</td><td>${s.to}</td><td>${badge(s.st)}</td><td>${pb(s.pct,100,s.pct===100?"var(--green)":"var(--accent)")}</td><td style="font-size:11px;color:var(--tl)">${s.eta}</td></tr>`).join("");
-$("content").innerHTML=`<h1 style="font-size:22px;font-weight:700;margin-bottom:16px">Transportation Dashboard</h1>
-<div class="grid g4" style="margin-bottom:20px"><div class="card" style="padding:18px 20px"><div style="font-size:28px;font-weight:700">24</div><div style="font-size:12px;color:var(--tm)">In Transit</div></div><div class="card" style="padding:18px 20px"><div style="font-size:28px;font-weight:700">12</div><div style="font-size:12px;color:var(--tm)">Delivered Today</div></div><div class="card" style="padding:18px 20px"><div style="font-size:28px;font-weight:700">18</div><div style="font-size:12px;color:var(--tm)">Scheduled</div></div><div class="card" style="padding:18px 20px"><div style="font-size:28px;font-weight:700">2.3d</div><div style="font-size:12px;color:var(--tm)">Avg Delivery</div></div></div>
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600">ACTIVE SHIPMENTS</div><table><thead><tr><th>Shipment</th><th>Equipment</th><th>From</th><th>To</th><th>Status</th><th>Progress</th><th>ETA</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
-// ===== COST AVOIDANCE =====
-function renderCostAvoidance(){
-const utilPct=Math.round((equipment.length-idleCount)/equipment.length*100);
-const bars2=INST.filter(inst=>matches.some(m=>m.src.name===inst.name)).slice(0,6).map(inst=>{const ia=matches.filter(m=>m.src.name===inst.name).reduce((s,m)=>s+m.av,0);return`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${inst.name} <span style="color:var(--tl)">(${inst.branch})</span></span><span style="font-weight:700;color:var(--green)">$${(ia/1000).toFixed(0)}K</span></div>${pb(ia,totalCA,"var(--green)")}</div>`}).join("");
-const eqDist=EQT.map(t=>{const ct=equipment.filter(e=>e.type===t.type);const avg=ct.length?Math.round(ct.reduce((s,e)=>s+e.util,0)/ct.length):0;return`<tr><td style="font-weight:500">${t.type.split(" ").slice(-2).join(" ")}</td><td>${ct.length}</td><td><div style="display:flex;align-items:center;gap:6px">${pb(avg,100,avg>50?"var(--green)":"var(--amber)")}<span style="font-size:11px">${avg}%</span></div></td></tr>`}).join("");
-
-$("content").innerHTML=`<h1 style="font-size:22px;font-weight:700;margin-bottom:16px">Cost Avoidance & Analytics</h1>
-<div class="grid g4" style="margin-bottom:20px">
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--green)">$${(totalCA/1e6).toFixed(1)}M</div><div style="font-size:12px;color:var(--tm)">Total Avoidance</div></div>
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700">${matches.length}</div><div style="font-size:12px;color:var(--tm)">Matches</div></div>
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--green)">$${Math.round(totalCA/matches.length/1000)}K</div><div style="font-size:12px;color:var(--tm)">Avg per Match</div></div>
-<div class="card" style="padding:18px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--green)">${(totalCA/575000).toFixed(1)}x</div><div style="font-size:12px;color:var(--tm)">ROI on $575K</div></div>
-</div>
-<div class="grid g2" style="margin-bottom:16px">
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600">AVOIDANCE BY SOURCE</div><div style="padding:20px">${bars2}</div></div>
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600">UTILIZATION & DISTRIBUTION</div><div style="padding:20px">
-<div style="display:flex;align-items:center;gap:20px;margin-bottom:16px">
-<div style="position:relative;width:90px;height:90px"><svg viewBox="0 0 36 36" style="width:90px;height:90px;transform:rotate(-90deg)"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--border)" stroke-width="3"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="${utilPct} 100"/></svg><div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center"><div style="font-size:16px;font-weight:700">${utilPct}%</div><div style="font-size:7px;color:var(--tl)">In Use</div></div></div>
-<div style="font-size:12px"><div style="margin-bottom:3px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--green);margin-right:6px"></span>Active: <b>${equipment.filter(e=>e.status==="Active").length}</b></div><div style="margin-bottom:3px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--amber);margin-right:6px"></span>Idle: <b>${idleCount}</b></div><div style="margin-bottom:3px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--red);margin-right:6px"></span>Maintenance: <b>${equipment.filter(e=>e.status==="Maintenance").length}</b></div></div></div>
-<table><thead><tr><th>Type</th><th>Qty</th><th>Avg Util</th></tr></thead><tbody>${eqDist}</tbody></table>
-</div></div></div>
-<div class="card"><div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600">PILOT EXECUTIVE SUMMARY</div><div style="padding:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;font-size:12px">
-<div><div style="font-weight:600;margin-bottom:8px;color:var(--tl);font-size:10px;text-transform:uppercase;letter-spacing:1px">Configuration</div><div>Equipment: <b>Heavy construction & support</b></div><div>Sites: <b>${INST.length} monitored</b></div><div>Agencies: <b>${new Set(INST.map(i=>i.branch)).size}</b></div><div>Data: <b>DPAS Batch (Daily)</b></div></div>
-<div><div style="font-weight:600;margin-bottom:8px;color:var(--tl);font-size:10px;text-transform:uppercase;letter-spacing:1px">Performance</div><div>Records: <b>${equipment.length}</b></div><div>Idle: <b style="color:var(--amber)">${idleCount}</b></div><div>Matches: <b style="color:var(--green)">${matches.length}</b></div><div>Cross-Agency: <b>${xsCount}</b></div></div>
-<div><div style="font-weight:600;margin-bottom:8px;color:var(--tl);font-size:10px;text-transform:uppercase;letter-spacing:1px">Financial</div><div>Avoidance: <b style="color:var(--green)">$${(totalCA/1e6).toFixed(2)}M</b></div><div>Phase 1: <b>$575,000</b></div><div>ROI: <b style="color:var(--green)">${Math.round(totalCA/575000)}x</b></div></div>
-</div></div>`;
-}
-
-// ===== MIPR MODAL =====
-let miprStep=0;let miprMatch=null;
-function openMipr(i){miprMatch=matches[i];miprStep=0;renderMiprModal()}
-function renderMiprModal(){
-const m=miprMatch;if(!m)return;
-const steps=[
-{t:"Match Signal Received",i:"🎯",a:"AUTO",b:`Equipment: ${m.type}\nSource: ${m.src.name} (${m.src.branch})\nDest: ${m.dst.name} (${m.dst.branch})\nScore: ${m.cp}\nAvoidance: $${fmt(m.av)}\nRequisition: ${m.dem.rq}`},
-{t:"DD Form 448 Generation",i:"📄",a:"AUTO",b:`MIPR: MIPR-${Date.now().toString(36).toUpperCase()}\nFrom: ${m.dst.name}\nTo: ${m.src.name}\nFY2026 | Approp: 2102020\nAmt: $${fmt(m.tc)} (transport)\nEquipment: ${m.type}\nNSN: ${m.eq.nsn}\nPeriod: 180 days`},
-{t:"Appropriation Validation",i:"⚖️",a:"AUTO",b:`✓ Fund type: O&M — authorized\n✓ FY2026 Q3 available\n✓ Single-transaction threshold: PASS\n✓ Cross-agency transfer authority: verified\n✓ Regulatory limit: PASS\n✓ Anti-Deficiency Act: CLEARED\n✓ No fund augmentation\n\nAll compliance checks passed.`},
-{t:"Approval Routing",i:"📨",a:"AUTO",b:`Routing chain:\n1. Source Property Book Officer → PENDING\n2. Source Resource Manager → QUEUED\n3. Dest Property Book Officer → QUEUED\n4. Dest Resource Manager → QUEUED\n\nSecure transmission: TLS 1.3\nPackage hash: SHA-256\n\n⏸ System state: HALTED\nAwaiting authorization tokens...`},
-{t:"Officer Authorization",i:"🔐",a:"HUMAN",b:`⏸ EXECUTION HALTED\n\nSystem paused for human authorization.\n\nRequired: Digitally signed tokens from\neach official's CAC/PKI credential.\n\nThe system does NOT proceed without approval.\nThe system does NOT make the decision.\nThe officer reviews, decides, and signs.\n\nUpon receipt of valid tokens,\nautomated execution resumes.`},
-{t:"Transfer Execution",i:"🚛",a:"AUTO",b:`✓ Tokens received and validated\n✓ PKI signatures verified\n✓ Condition baseline: 4 photos captured\n✓ IoT telemetry snapshot recorded\n✓ Digital checklist completed\n✓ All media SHA-256 hashed\n✓ Route: ${Math.ceil(m.dist/350)} days transit\n✓ Custody documented\n\nStatus: IN TRANSIT`},
-{t:"Settlement & Audit Close",i:"✅",a:"AUTO",b:`✓ Equipment received at ${m.dst.name}\n✓ Return condition photos hashed\n✓ Pre/post comparison: NO DISCREPANCY\n✓ IoT diagnostics: NOMINAL\n✓ Settlement: $${fmt(m.tc)}\n✓ DFAS reconciliation logged\n✓ OCS scores updated\n\nAvoidance Realized: $${fmt(m.av)}\nAudit Trail: Complete`}
-];
-const s=steps[miprStep];
-const stepBars=steps.map((_,i)=>`<div style="flex:1;height:4px;border-radius:2px;background:${i<miprStep?"var(--green)":i===miprStep?(s.a==="HUMAN"?"var(--amber)":"var(--accent)"):"var(--border)"}"></div>`).join("");
-const humanWarn=s.a==="HUMAN"?`<div style="background:var(--amber-lt);border:1px solid #d9770633;border-radius:8px;padding:14px;margin-bottom:16px"><div style="font-size:12px;font-weight:700;color:var(--amber-dk);margin-bottom:4px">⚠ HUMAN AUTHORIZATION REQUIRED</div><div style="font-size:12px">System halted. An authorized officer must review and provide a digitally signed CAC/PKI authorization token.</div></div>`:"";
-const navBtn=miprStep===4?`<button onclick="simulateAuth()" class="btn" style="background:var(--amber-lt);border:1px solid var(--amber);color:var(--amber-dk);font-weight:700">🔐 Simulate Officer Auth</button>`:`<button onclick="miprNext()" class="btn btn-primary" ${miprStep>=6?"disabled":""}>${miprStep>=6?"Complete ✓":"Next →"}</button>`;
-
-$("modal-overlay").classList.remove("hidden");
-$("modal-content").innerHTML=`
-<div class="modal-header"><div><div style="font-size:16px;font-weight:700">MIPR Financial Reconciliation</div><div style="font-size:12px;color:var(--tl)">${m.type} → ${m.dst.name}</div></div><button onclick="closeModal()" style="font-size:20px;color:var(--tl)">✕</button></div>
-<div class="step-bar">${stepBars}</div>
-<div class="modal-body">
-<div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
-<span style="font-size:36px">${s.i}</span>
-<div style="flex:1"><div style="font-size:11px;color:var(--tl);font-weight:600">STEP ${miprStep+1} OF ${steps.length}</div><div style="font-size:17px;font-weight:700">${s.t}</div></div>
-${badge(s.a==="HUMAN"?"HUMAN":"AUTO")}
-</div>
-${humanWarn}
-<pre class="mono" style="font-size:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px;white-space:pre-wrap;line-height:1.9">${s.b}</pre>
-</div>
-<div class="modal-footer"><button onclick="miprBack()" class="btn" style="border:1px solid var(--border)" ${miprStep===0?"disabled":""}>← Back</button>${navBtn}</div>`;
-}
-function miprBack(){if(miprStep>0){miprStep--;renderMiprModal()}}
-function miprNext(){if(miprStep<6){miprStep++;renderMiprModal()}}
-function simulateAuth(){miprStep=5;setTimeout(renderMiprModal,500)}
-
-// ===== CONDITION MODAL =====
-function openCondition(i){
-const e=equipment[i];
-const hash="sha256:a3f8"+e.id.replace(/\D/g,"")+"c7e2b1d09f4a6e8c3b5d7f1a2e4c6d8b0a9f7e5c3d1b";
-$("modal-overlay").classList.remove("hidden");
-$("modal-content").innerHTML=`
-<div class="modal-header"><div style="font-size:15px;font-weight:700">Condition — ${e.type}</div><button onclick="closeModal()" style="font-size:20px;color:var(--tl)">✕</button></div>
-<div class="modal-body">
-<div style="height:160px;background:url(${e.img}) center/cover;border-radius:8px;margin-bottom:16px"></div>
-<div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:10px">THREE-MODALITY CONDITION BASELINE</div>
-<div class="grid g3" style="margin-bottom:18px">
-<div style="padding:12px;background:var(--surface);border-radius:8px;border:1px solid var(--border)"><div style="font-size:11px;font-weight:700;margin-bottom:6px">📸 Visual Photos</div><pre class="mono" style="font-size:10px;color:var(--tm);white-space:pre-wrap;margin:0;line-height:1.7">Exterior: 4 angles\nInterior: 2 photos\nDamage: 0 flagged\nAll SHA-256 hashed</pre></div>
-<div style="padding:12px;background:var(--surface);border-radius:8px;border:1px solid var(--border)"><div style="font-size:11px;font-weight:700;margin-bottom:6px">🔧 IoT Diagnostics</div><pre class="mono" style="font-size:10px;color:var(--tm);white-space:pre-wrap;margin:0;line-height:1.7">Hours: ${fmt(e.hours)}\nPressure: Normal\nDTC: None\nBattery: 12.6V</pre></div>
-<div style="padding:12px;background:var(--surface);border-radius:8px;border:1px solid var(--border)"><div style="font-size:11px;font-weight:700;margin-bottom:6px">📋 Checklist</div><pre class="mono" style="font-size:10px;color:var(--tm);white-space:pre-wrap;margin:0;line-height:1.7">Tracks: ✓ Good\nHydraulics: ✓ OK\nSafety: ✓ Present\nFluids: ✓ Full</pre></div>
-</div>
-<div style="font-size:11px;color:var(--tl);margin-bottom:4px">SHA-256 Hash (tamper-evident):</div>
-<div class="mono" style="font-size:10px;background:var(--green-bg);padding:10px;border-radius:6px;color:var(--green);word-break:break-all;margin-bottom:16px;border:1px solid #05966922">${hash}</div>
-<div style="font-size:11px;color:var(--tl);margin-bottom:18px">Timestamp: ${new Date().toISOString()} | Recorded to immutable audit log</div>
-<div style="font-size:12px;font-weight:700;color:var(--purple);margin-bottom:10px">FEEDBACK LOOP → MATCHING ENGINE</div>
-<div style="padding:14px;background:var(--surface);border-radius:8px;border:1px solid var(--border)">
-<div class="grid g3" style="margin-bottom:10px;font-size:12px"><div><span style="color:var(--tl)">Transfers:</span> <b>12</b></div><div><span style="color:var(--tl)">Discrepancies:</span> <b style="color:var(--amber)">2</b></div><div><span style="color:var(--tl)">OCS Score:</span> <b style="color:var(--green)">0.850</b></div></div>
-<div class="mono" style="font-size:10px;background:var(--white);padding:8px;border-radius:4px;border:1px solid var(--border)">OCS = 1.0 − (0.9 × 0.167) = <b>0.850</b><br>Organizations with lower OCS are deprioritized in future matching.</div>
-</div></div>`;
-}
-
-function closeModal(){$("modal-overlay").classList.add("hidden")}
-
-// ===== GUIDED DEMO TOUR =====
-const TOUR=[
-{tab:"dashboard",t:"Command Dashboard",d:"Real-time visibility across 13 sites and 9 federal organizations — military installations and civilian agencies on one index. Animated routes are equipment matches the algorithm found. Purple routes cross agency boundaries — something no existing government system can see."},
-{tab:"equipment",t:"Unified Equipment Inventory",d:"Every asset from every agency in one searchable index. Filter by agency or status. Amber cards are idle equipment — money sitting on a ramp. Click any card to inspect its tamper-proof condition record."},
-{tab:"normalization",t:"Data Normalization Engine",d:"Raw accountability data — DPAS or any agency property system — is messy. Each record gets a Data Confidence Score. Clean records index automatically; ambiguous ones quarantine. The Heuristic Mapper suggests fixes learned from 847 prior resolutions — 89% acceptance rate."},
-{tab:"matching",t:"Predictive Matching Engine",d:"Five weighted factors — equipment similarity, geographic proximity (Haversine), temporal availability, financial value, and organizational condition score — multiplied by a Data Quality Modifier. Click any match to see the full factor decomposition. This is the patented core.",act:()=>{const el=$("factors-0");if(el)el.classList.remove("hidden")}},
-{tab:"alerts",t:"Procurement Avoidance Alerts",d:"The system watches new requisitions and intercepts purchase orders when a matching idle asset exists nearby. PA-001: Fort Bliss was about to spend $285K on a bulldozer sitting idle at Fort Cavazos. Intercepted — $278K saved."},
-{tab:"financial",t:"Reimbursable Transfer Workflow",d:"The seven-step state machine automates the funds-transfer package — a DoD MIPR (DD-448) or a civilian interagency agreement, by template: form generation, appropriation validation, funding-rule checks, and routing. Step 5 HALTS for the authorized official's signature — the system never decides, the official does. Click any Transfer Workflow button to walk through it."},
-{tab:"condition",t:"Condition Tracking",d:"Three evidence modalities at every handoff: photos, IoT diagnostics pulled from the equipment's computer, and a digital checklist. All SHA-256 hashed — tamper-proof. Takes the hand receipt holder 10 minutes, replaces the AR 735-5 paper process."},
-{tab:"adjudication",t:"Damage Adjudication",d:"When equipment returns, pre and post hashes are compared automatically. Mismatch = discrepancy detected, evidence routed to both Property Book Officers, cost added to the existing MIPR. Scroll down for the full DA-001 hydraulic damage walkthrough — detection to settlement in 2 days."},
-{tab:"cost",t:"Cost Avoidance & ROI",d:"The bottom line: $4M+ in identified avoidance against a $575K Phase 1 pilot. Even if only a quarter of matches execute, ROI exceeds 7x. One equipment class, two installations, 8.5 months — then scale."},
-];
-let tourStep=-1;
-function startTour(){tourStep=0;showTourStep()}
-function showTourStep(){
-if(tourStep<0||tourStep>=TOUR.length){endTour();return}
-const s=TOUR[tourStep];
-if(currentTab!==s.tab)switchTab(s.tab);
-if(s.act)setTimeout(s.act,150);
-let box=$("tour-box");
-if(!box){box=document.createElement("div");box.id="tour-box";box.style.cssText="position:fixed;bottom:24px;right:24px;width:360px;max-width:calc(100vw - 48px);background:#0f1a2e;border:1px solid #2d4468;color:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:200;padding:20px;animation:slideIn .25s ease";document.body.appendChild(box)}
-box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-<span style="font-size:10px;letter-spacing:1.5px;color:#93c5fd;font-weight:700">TOUR — STEP ${tourStep+1} OF ${TOUR.length}</span>
-<button onclick="endTour()" style="color:#94a3b8;font-size:16px">✕</button></div>
-<div style="font-size:16px;font-weight:700;margin-bottom:6px">${s.t}</div>
-<div style="font-size:12px;line-height:1.7;color:#cbd5e1;margin-bottom:14px">${s.d}</div>
-<div style="display:flex;gap:3px;margin-bottom:14px">${TOUR.map((_,i)=>`<div style="flex:1;height:3px;border-radius:2px;background:${i<=tourStep?"#2563eb":"#334155"}"></div>`).join("")}</div>
-<div style="display:flex;justify-content:space-between">
-<button onclick="tourStep--;showTourStep()" ${tourStep===0?"disabled":""} style="color:${tourStep===0?"#475569":"#e2e8f0"};font-size:13px;font-weight:600">← Back</button>
-<button onclick="tourStep++;showTourStep()" style="background:#2563eb;color:#fff;padding:8px 22px;border-radius:8px;font-size:13px;font-weight:700">${tourStep===TOUR.length-1?"Finish ✓":"Next →"}</button>
-</div>`;
-}
-function endTour(){tourStep=-1;const b=$("tour-box");if(b)b.remove()}
-</script>
+<script src="assets/engine.js"></script>
+<script src="assets/site.js"></script>
 </body>
 </html>

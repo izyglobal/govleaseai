@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GovLeaseAI demo</title>
+<meta name="description" content="Try GovLeaseAI on made-up records: search idle equipment, screen a purchase request, rank matches, sign a transfer and check condition evidence. Runs entirely in your browser.">
+<link rel="canonical" href="https://izyglobal.github.io/govleaseai/demo.html">
+<meta property="og:title" content="GovLeaseAI demo"><meta property="og:description" content="Screen a purchase request against idle equipment, on made-up records, in your browser."><meta property="og:image" content="https://izyglobal.github.io/govleaseai/assets/share.png">
+<meta name="theme-color" content="#f7bd24">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/demo.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="bar">
+ <a class="logo" href="index.html" aria-label="GovLeaseAI home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#f7bd24"/><circle cx="16" cy="6.5" r="2.2" fill="#20262b"/><path d="M7 23.5 14 15l4 4 7-8.5" fill="none" stroke="#20262b" stroke-width="3"/><circle cx="7" cy="23.5" r="3" fill="#20262b"/><circle cx="25" cy="10.5" r="3" fill="#20262b"/></svg>GovLeaseAI</a>
+ <p class="flag">Demonstration on made-up records. Not connected to any Government system.</p>
+ <div class="acts"><button class="btn yellow" id="tour">Take the tour</button><a class="btn ghost hide-s" href="index.html#contact">Ask for a briefing</a></div>
+</header>
+<div class="shell">
+ <nav class="side" id="side" aria-label="Demo views"></nav>
+ <main id="view" tabindex="-1"></main>
+</div>
+<footer class="dfoot"><p>GovLeaseAI by Izy Global Services LLC, SDVOSB. CAGE 949Y3. Patent pending, U.S. Application 19/639,216.</p><p><a href="index.html">Home</a> <a href="buy.html">How to buy</a> <a href="notices.html">Privacy and accessibility</a> <button class="link" id="reset">Start the demo over</button></p></footer>
+<dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+<div class="tourbox" id="tourbox" role="dialog" aria-label="Guided tour" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<noscript><p style="padding:24px">The demo needs JavaScript. For a walkthrough without it, email <a href="mailto:iar@izymovers.com">iar@izymovers.com</a>.</p></noscript>
+<script src="assets/engine.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>
